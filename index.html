@@ -111,11 +111,10 @@
   .sefi-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
   .sefi-crop img{image-rendering:pixelated}
   .sefi-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px auto 0;width:80%}
-  .sefi-steps button{all:unset;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);background:var(--panel);font-size:14.5px;line-height:1.3}
-  .sefi-steps button .k{display:block;font:500 11.5px var(--mono);color:var(--graphite);margin-bottom:4px}
+  .sefi-steps button{--c:var(--signal);all:unset;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);border-top:3px solid var(--c);background:var(--panel);font-size:14.5px;line-height:1.3}
+  .sefi-steps button .k{display:block;font:500 11.5px var(--mono);color:var(--c);margin-bottom:4px}
   .sefi-steps button small{display:block;color:var(--graphite);font-size:12.5px;margin-top:4px}
-  .sefi-steps button[aria-pressed="true"]{border-color:var(--signal);background:#fff;box-shadow:inset 0 3px 0 var(--signal)}
-  .sefi-steps button[aria-pressed="true"] .k{color:var(--signal)}
+  .sefi-steps button[aria-pressed="true"]{border-color:var(--c);background:#fff;box-shadow:0 0 0 2px var(--c)}
   .sefi-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:center;margin:12px auto 0;width:80%}
   .meter{border:1px solid var(--rule);background:#fff;padding:12px 14px}
   .meter .row{display:flex;justify-content:space-between;font-size:14px;color:var(--graphite)}
@@ -609,10 +608,13 @@
       refine: [[1252, 100, 1600, 322], [0, 336, 662, 496]],
       final:  [[648, 344, 1096, 499]]
     };
+    var COL = {image: '#5A666B', coarse: '#E8772E', sem: '#C99A00', edge: '#0AA5C2', refine: '#E83E8C', final: '#1F3BD0'};
+    document.querySelectorAll('.sefi-steps button').forEach(function(b){ b.style.setProperty('--c', COL[b.dataset.step]); });
     var ov = document.getElementById('sefi-ov'), hls = {};
     Object.keys(BOX).forEach(function(k){
       hls[k] = BOX[k].map(function(r){
         var d = document.createElement('span'); d.className = 'hl';
+        d.style.borderColor = COL[k]; d.style.background = COL[k] + '1F'; d.style.boxShadow = '0 0 0 4px ' + COL[k] + '3D';
         d.style.left = (100 * r[0] / 1600) + '%'; d.style.top = (100 * r[1] / 500) + '%';
         d.style.width = (100 * (r[2] - r[0]) / 1600) + '%'; d.style.height = (100 * (r[3] - r[1]) / 500) + '%';
         ov.appendChild(d); return d;
@@ -625,6 +627,7 @@
       btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.step === k ? 'true' : 'false'); });
       document.getElementById('sefi-pct').textContent = PCT[k].toFixed(1) + '%';
       document.getElementById('sefi-bar').style.width = PCT[k] + '%';
+      document.getElementById('sefi-bar').style.background = COL[k];
       document.getElementById('sefi-note').innerHTML = NOTES[k];
       Object.keys(hls).forEach(function(j){ hls[j].forEach(function(d){ d.classList.toggle('on', j === k); }); });
     }
