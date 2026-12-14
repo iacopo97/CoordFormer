@@ -83,7 +83,8 @@
   /* ---------------------------------------------------------------- sections */
   main{padding:64px 0 0}
   section{margin-bottom:84px}
-  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);margin:0 0 8px}
+  .kicker{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);margin:0 0 6px}
+  .algo{font-variant:small-caps;font-variant-caps:small-caps;letter-spacing:.01em}
   h2{font-size:clamp(28px,3.6vw,36px);line-height:1.15;letter-spacing:0;font-weight:700;margin:0 0 20px}
   h3{font-size:17px;font-weight:600;margin:0 0 6px}
   p{margin:0 0 18px}
@@ -98,30 +99,30 @@
 
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
   .step{background:var(--panel);border:1px solid var(--rule);padding:18px}
-  .step .n{font-family:var(--mono);font-size:12px;color:var(--signal);letter-spacing:.08em}
+  .step .n{font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--signal);letter-spacing:.1em}
   .step p{font-size:15px;color:#33414A;margin:0}
 
   /* ---------------------------------------------------------------- SEFI steps (real run) */
-  .sefi-view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:22px 0 0;align-items:start}
+  .sefi-view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:22px auto 0;width:80%;align-items:start}
   .sefi-pane{position:relative;background:#0B1114;border:1px solid var(--rule-strong);line-height:0}
   .sefi-pane img{width:100%;height:auto;display:block}
   .sefi-pane .cap{position:absolute;left:8px;top:8px;line-height:1;font:500 12px var(--mono);color:#fff;background:rgba(11,17,20,.72);padding:5px 8px;border-radius:3px}
   .sefi-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
   .sefi-crop img{image-rendering:pixelated}
-  .sefi-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 0}
+  .sefi-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px auto 0;width:80%}
   .sefi-steps button{all:unset;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);background:var(--panel);font-size:14.5px;line-height:1.3}
   .sefi-steps button .k{display:block;font:500 11.5px var(--mono);color:var(--graphite);margin-bottom:4px}
   .sefi-steps button small{display:block;color:var(--graphite);font-size:12.5px;margin-top:4px}
   .sefi-steps button[aria-pressed="true"]{border-color:var(--signal);background:#fff;box-shadow:inset 0 3px 0 var(--signal)}
   .sefi-steps button[aria-pressed="true"] .k{color:var(--signal)}
-  .sefi-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:center;margin:12px 0 0}
+  .sefi-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:center;margin:12px auto 0;width:80%}
   .meter{border:1px solid var(--rule);background:#fff;padding:12px 14px}
   .meter .row{display:flex;justify-content:space-between;font-size:14px;color:var(--graphite)}
   .meter .row b{font-family:var(--mono);font-weight:500;color:var(--ink)}
   .meter .bar{height:8px;background:#E3E9EA;margin-top:8px;position:relative;overflow:hidden}
   .meter .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--signal),var(--signal-2));transition:width .6s ease}
   .sefi-note{font-size:14px;color:#33414A;line-height:1.5}
-  .sefi-overview{margin:18px auto 0;width:78%;padding:14px}
+  .sefi-overview{margin:18px auto 0;width:80%;padding:14px}
   .sefi-overview .ov{position:relative;line-height:0}
   .sefi-overview .ov img{width:100%;height:auto;display:block}
   .sefi-overview .hl{position:absolute;border:3px solid var(--signal);border-radius:6px;background:rgba(91,116,255,.10);
@@ -133,6 +134,7 @@
     .sefi-steps{grid-template-columns:repeat(3,1fr)}
     .sefi-foot{grid-template-columns:1fr}
     .sefi-overview{width:100%}
+    .sefi-view,.sefi-steps,.sefi-foot{width:100%}
   }
 
   /* ---------------------------------------------------------------- results */
@@ -231,7 +233,7 @@
   <div class="shell">
     <div class="hero-card">
       <span class="venue"><i></i>WACV 2027</span>
-      <h1>CoordFormer
+      <h1><span class="algo">CoordFormer</span>
         <span class="sub">Give Me Any Coordinates and I Will Give You Labels</span>
       </h1>
       <p class="authors">
@@ -262,7 +264,7 @@
     </div>
   </div>
   <div class="legend" aria-hidden="true">
-    <span class="cap">CoordFormer on a MaSS13K test image, one query at a time:</span>
+    <span class="cap"><span class="algo">CoordFormer</span> on a MaSS13K test image, one query at a time:</span>
     <span><i style="background:#FF5A5F"></i>person</span><span><i style="background:#A78BFA"></i>building</span>
     <span><i style="background:#3DDC84"></i>vegetation</span><span><i style="background:#D9A441"></i>ground</span>
     <span><i style="background:#4D8BFF"></i>sky</span><span><i style="background:#22D3EE"></i>water</span><span><i style="background:#F2994A"></i>other</span>
@@ -273,7 +275,7 @@
   <figure class="teaser reveal">
     <img src="assets/teaser.jpg" alt="Segmentation results on MaSS13K, DIS5K and KPIs, with zoomed crops showing thin structures and fine boundaries.">
     <figcaption>
-      Segmentation results by CoordFormer on MaSS13K (left), DIS5K (center) and KPIs (right). CoordFormer predicts
+      Segmentation results by <span class="algo">CoordFormer</span> on MaSS13K (left), DIS5K (center) and KPIs (right). <span class="algo">CoordFormer</span> predicts
       labels directly at selected pixel locations, so thin structures and fine boundaries are segmented at full
       resolution, on images of up to 52k × 56k pixels.
     </figcaption>
@@ -295,7 +297,7 @@
     <h2>Segmentation as a function of the pixel coordinate</h2>
     <p class="lead">
       Semantic segmentation on very-high-resolution images remains challenging due to the high computational
-      cost and the difficulty of capturing fine-grained details. We propose CoordFormer, a novel
+      cost and the difficulty of capturing fine-grained details. We propose <span class="algo">CoordFormer</span>, a novel
       coordinate-based architecture for semantic segmentation that predicts labels at arbitrary spatial
       locations through a Coordinate Decoder equipped with a Localized Cross-Attention mechanism.
     </p>
@@ -305,7 +307,7 @@
       while preserving pixel-level precision. This design enables flexible inference at arbitrary resolutions while
       keeping memory low on very-high-resolution inputs, and supports an efficient semantic-edge-focused strategy that
       concentrates computation along boundaries, maintaining fine-grained accuracy while reducing latency and
-      computational cost. CoordFormer achieves state-of-the-art performance on MaSS13K and outperforms comparably sized
+      computational cost. <span class="algo">CoordFormer</span> achieves state-of-the-art performance on MaSS13K and outperforms comparably sized
       and higher-parameter methods on DIS5K and KPIs, demonstrating its effectiveness for high-quality,
       very-high-resolution semantic segmentation.
     </p>
@@ -334,7 +336,7 @@
     <p class="kicker">Semantic-Edge-Focused Inference</p>
     <h2>Spend the queries on the boundaries</h2>
     <p>
-      Inside a region every pixel has the same label, so CoordFormer first queries a coarse grid (one pixel in 8&times;8),
+      Inside a region every pixel has the same label, so <span class="algo">CoordFormer</span> first queries a coarse grid (one pixel in 8&times;8),
       then re-queries at full resolution only the pixels that lie both near a semantic boundary of the coarse map and on
       an image edge. Step through a real run of the released MaSS13K model:
     </p>
@@ -385,7 +387,7 @@
   <section class="reveal" id="explore">
     <p class="kicker">Qualitative results</p>
     <h2>Zoom into the details</h2>
-    <p>Full-resolution comparisons from the supplementary material. Drag the slider to compare CoordFormer with the main
+    <p>Full-resolution comparisons from the supplementary material. Drag the slider to compare <span class="algo">CoordFormer</span> with the main
       competitor, the ground truth or the input image; use <b>+</b> / <b>&minus;</b> or double-click to zoom
       (Ctrl/&#8984; + scroll also works), and drag to pan.</p>
     <div class="xp-bar">
@@ -404,7 +406,7 @@
       <div class="xp-layer" id="xp-l"><div class="xp-stage"><img alt=""></div></div>
       <div class="xp-layer" id="xp-r"><div class="xp-stage"><img alt=""></div></div>
       <div class="xp-handle" id="xp-handle" role="slider" tabindex="0" aria-label="Comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>&#8596;</span></div>
-      <span class="xp-tag l" id="xp-tag-l">MaSSFormer</span><span class="xp-tag r">CoordFormer</span>
+      <span class="xp-tag l" id="xp-tag-l">MaSSFormer</span><span class="xp-tag r"><span class="algo">CoordFormer</span></span>
       <div class="xp-zoom">
         <button type="button" id="xp-out" aria-label="Zoom out">&minus;</button>
         <output id="xp-z">1&times;</output>
@@ -419,7 +421,7 @@
   <section class="reveal" id="efficiency">
     <p class="kicker">Efficiency</p>
     <h2>Memory follows the query batch, not the image size</h2>
-    <p>CoordFormer queries the image in batches of coordinates, so GPU memory depends on the batch size and stays low
+    <p><span class="algo">CoordFormer</span> queries the image in batches of coordinates, so GPU memory depends on the batch size and stays low
       as the input grows. Measured on a single RTX A6000 (48&nbsp;GB) with inputs of 8, 12 and 64 megapixels.</p>
     <div class="effgrid">
       <div class="figure"><img src="assets/efficiency_memory.svg" alt="GPU memory versus input megapixels for MaSSFormer and CoordFormer."></div>
@@ -475,7 +477,7 @@
 </main>
 
 <footer>
-  <div class="shell">CoordFormer &middot; WACV 2027 &middot; <a href="https://arxiv.org/abs/2609.08660">arXiv:2609.08660</a></div>
+  <div class="shell"><span class="algo">CoordFormer</span> &middot; WACV 2027 &middot; <a href="https://arxiv.org/abs/2609.08660">arXiv:2609.08660</a></div>
 </footer>
 
 <script>
@@ -590,7 +592,7 @@
   /* ------------------------------------------------------------ SEFI, real run on a MaSS13K image */
   (function(){
     var NOTES = {
-      image:  'A 4000\u00d73000 MaSS13K image. CoordFormer encodes it once at 2048\u00d72048; every label below is a query.',
+      image:  'A 4000\u00d73000 MaSS13K image. <span class="algo">CoordFormer</span> encodes it once at 2048\u00d72048; every label below is a query.',
       coarse: 'One query per 8\u00d78 block (1.6% of the pixels) gives a coarse map: regions are right, boundaries are blocky.',
       sem:    'Semantic boundaries: where the coarse labels change, dilated (15.1% of the pixels).',
       edge:   'Image edges: Sobel on the input, dilated (71.7% of the pixels). Texture alone would select far too much.',
@@ -622,7 +624,7 @@
       btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.step === k ? 'true' : 'false'); });
       document.getElementById('sefi-pct').textContent = PCT[k].toFixed(1) + '%';
       document.getElementById('sefi-bar').style.width = PCT[k] + '%';
-      document.getElementById('sefi-note').textContent = NOTES[k];
+      document.getElementById('sefi-note').innerHTML = NOTES[k];
       Object.keys(hls).forEach(function(j){ hls[j].forEach(function(d){ d.classList.toggle('on', j === k); }); });
     }
     btns.forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.step); }); });
@@ -655,7 +657,7 @@
     document.getElementById('chart-note').textContent = d.name + ' · ' + fmtName(metric) + (m.hi ? ' (higher is better)' : ' (lower is better)');
     var html = '';
     m.v.forEach(function(r){
-      html += '<div class="barrow' + (r[0] === 'CoordFormer' ? ' ours' : '') + '"><span class="name">' + r[0] + ' <small>' + r[1] + '</small></span>' +
+      html += '<div class="barrow' + (r[0] === 'CoordFormer' ? ' ours' : '') + '"><span class="name">' + (r[0] === 'CoordFormer' ? '<span class="algo">CoordFormer</span>' : r[0]) + ' <small>' + r[1] + '</small></span>' +
               '<span class="track"><span class="fill" data-w="' + (100*r[2]/max) + '"></span></span><span class="val">' + r[2].toFixed(m.dec) + '</span></div>';
     });
     var bars = document.getElementById('bars'); bars.innerHTML = html;
