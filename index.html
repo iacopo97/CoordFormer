@@ -63,10 +63,10 @@
   a.btn:hover{background:#fff;border-color:#fff;transform:translateY(-1px)}
   span.btn{color:#C2CDD1;border-style:dashed}
   .legend{position:relative;z-index:1;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;
-    font-family:var(--mono);font-size:12px;color:#C2CDD1;padding:0 20px}
-  .legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(8,12,15,.55);padding:3px 8px;border-radius:999px}
+    font-family:var(--sans);font-size:15px;color:#C2CDD1;padding:0 20px}
+  .legend > span{display:inline-flex;align-items:center;gap:6px;background:rgba(8,12,15,.55);padding:3px 8px;border-radius:999px}
   .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
-  .legend .cap{color:#DCE3E6}
+  .legend .cap{color:#EEF2F3;font-style:italic}
 
   /* ---------------------------------------------------------------- teaser + stats */
   .teaser{margin:-1px 0 0;padding:56px 0 0}
@@ -111,10 +111,13 @@
   .sefi-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
   .sefi-crop img{image-rendering:pixelated}
   .sefi-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px auto 0;width:80%}
-  .sefi-steps button{--c:var(--signal);all:unset;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);border-top:3px solid var(--c);background:var(--panel);font-size:14.5px;line-height:1.3}
+  .sefi-steps button{--c:var(--signal);all:unset;position:relative;overflow:hidden;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);border-top:3px solid var(--c);background:var(--panel);font-size:14.5px;line-height:1.3}
   .sefi-steps button .k{display:block;font:500 11.5px var(--mono);color:var(--c);margin-bottom:4px}
   .sefi-steps button small{display:block;color:var(--graphite);font-size:12.5px;margin-top:4px}
   .sefi-steps button[aria-pressed="true"]{border-color:var(--c);background:#fff;box-shadow:0 0 0 2px var(--c)}
+  .sefi-steps.auto button[aria-pressed="true"]::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--c);
+    animation:sefi-tick var(--dwell,3.5s) linear forwards}
+  @keyframes sefi-tick{from{width:0}to{width:100%}}
   .sefi-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:center;margin:12px auto 0;width:80%}
   .meter{border:1px solid var(--rule);background:#fff;padding:12px 14px}
   .meter .row{display:flex;justify-content:space-between;font-size:14px;color:var(--graphite)}
@@ -122,12 +125,12 @@
   .meter .bar{height:8px;background:#E3E9EA;margin-top:8px;position:relative;overflow:hidden}
   .meter .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--signal),var(--signal-2));transition:width .6s ease}
   .sefi-note{font-size:14px;color:#33414A;line-height:1.5}
-  .sefi-overview{margin:18px auto 0;width:80%;padding:14px}
+  .sefi-overview{margin:18px auto 0;width:94%;padding:14px}
   .sefi-overview .ov{position:relative;line-height:0}
   .sefi-overview .ov img{width:100%;height:auto;display:block}
-  .sefi-overview .hl{position:absolute;border:3px solid var(--signal);border-radius:6px;background:rgba(91,116,255,.10);
-    box-shadow:0 0 0 4px rgba(91,116,255,.22);opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
-  .sefi-overview .hl.on{opacity:1;transform:none}
+  .sefi-overview .spot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .sefi-overview .spot g.h{opacity:0;transition:opacity .45s ease}
+  .sefi-overview .spot g.h.on{opacity:1}
   .sefi-overview figcaption{line-height:1.5;margin-top:10px;text-align:center}
   @media (max-width:820px){
     .sefi-view{grid-template-columns:1fr}
@@ -264,6 +267,7 @@
     </div>
   </div>
   <div class="legend" aria-hidden="true">
+    <span class="cap"><span class="algo">CoordFormer</span> on a MaSS13K test image, one query at a time:</span>
     <span><i style="background:#FF5A5F"></i>person</span><span><i style="background:#A78BFA"></i>building</span>
     <span><i style="background:#3DDC84"></i>vegetation</span><span><i style="background:#D9A441"></i>ground</span>
     <span><i style="background:#4D8BFF"></i>sky</span><span><i style="background:#22D3EE"></i>water</span><span><i style="background:#F2994A"></i>other</span>
@@ -363,8 +367,18 @@
     <figure class="figure sefi-overview">
       <div class="ov" id="sefi-ov">
         <img src="assets/sefi.png" alt="SEFI overview: CoordFormer queries a coarse grid, the upsampled semantic boundaries are intersected with image edges, and the selected pixels are re-queried.">
+        <svg class="spot" viewBox="0 0 1600 500" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="sefi-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="9"/></filter>
+            <mask id="sefi-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="500">
+              <rect width="1600" height="500" fill="#fff"/>
+              <g id="sefi-holes" filter="url(#sefi-soft)"></g>
+            </mask>
+          </defs>
+          <rect width="1600" height="500" fill="#ffffff" fill-opacity="0.74" mask="url(#sefi-mask)"/>
+        </svg>
       </div>
-      <figcaption>SEFI overview from the paper; the highlighted block is the selected step.</figcaption>
+      <figcaption>SEFI overview from the paper; the selected step stays in focus.</figcaption>
     </figure>
   </section>
 
@@ -609,15 +623,17 @@
     };
     var COL = {image: '#5A666B', coarse: '#E8772E', sem: '#C99A00', edge: '#0AA5C2', refine: '#E83E8C', final: '#1F3BD0'};
     document.querySelectorAll('.sefi-steps button').forEach(function(b){ b.style.setProperty('--c', COL[b.dataset.step]); });
-    var ov = document.getElementById('sefi-ov'), hls = {};
-    Object.keys(BOX).forEach(function(k){
-      hls[k] = BOX[k].map(function(r){
-        var d = document.createElement('span'); d.className = 'hl';
-        d.style.borderColor = COL[k]; d.style.background = COL[k] + '1F'; d.style.boxShadow = '0 0 0 4px ' + COL[k] + '3D';
-        d.style.left = (100 * r[0] / 1600) + '%'; d.style.top = (100 * r[1] / 500) + '%';
-        d.style.width = (100 * (r[2] - r[0]) / 1600) + '%'; d.style.height = (100 * (r[3] - r[1]) / 500) + '%';
-        ov.appendChild(d); return d;
+    var NS = 'http://www.w3.org/2000/svg', holes = document.getElementById('sefi-holes'), hls = {};
+    Object.keys(BOX).forEach(function(k){            // one group of soft "holes" in the white veil per step
+      var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'h');
+      BOX[k].forEach(function(r){
+        var e = document.createElementNS(NS, 'rect'), pad = 6;
+        e.setAttribute('x', r[0] - pad); e.setAttribute('y', r[1] - pad);
+        e.setAttribute('width', r[2] - r[0] + 2 * pad); e.setAttribute('height', r[3] - r[1] + 2 * pad);
+        e.setAttribute('rx', 18); e.setAttribute('fill', '#000');
+        g.appendChild(e);
       });
+      holes.appendChild(g); hls[k] = g;
     });
     var full = document.getElementById('sefi-full'), crop = document.getElementById('sefi-crop');
     var btns = document.querySelectorAll('.sefi-steps button');
@@ -628,13 +644,28 @@
       document.getElementById('sefi-bar').style.width = PCT[k] + '%';
       document.getElementById('sefi-bar').style.background = COL[k];
       document.getElementById('sefi-note').innerHTML = NOTES[k];
-      Object.keys(hls).forEach(function(j){ hls[j].forEach(function(d){ d.classList.toggle('on', j === k); }); });
+      Object.keys(hls).forEach(function(j){ hls[j].classList.toggle('on', j === k); });
+      cur = k; schedule();
     }
-    btns.forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.step); }); });
+    // autoplay: advance every DWELL ms while the section is on screen; a click pauses it, and it resumes after IDLE ms
+    var ORDER = Object.keys(PCT), DWELL = 3500, IDLE = 10000, cur = 'image', auto = !reduce, inView = false, timer = null, idle = null;
+    var stepsBox = document.querySelector('.sefi-steps'); stepsBox.style.setProperty('--dwell', (DWELL / 1000) + 's');
+    function schedule(){
+      clearTimeout(timer);
+      stepsBox.classList.toggle('auto', auto && inView);
+      if (auto && inView) timer = setTimeout(function(){ go(ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]); }, DWELL);
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){
+      auto = false; go(b.dataset.step);
+      clearTimeout(idle); if (!reduce) idle = setTimeout(function(){ auto = true; schedule(); }, IDLE);
+    }); });
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ inView = es[0].isIntersecting; schedule(); }, {threshold: 0.3}).observe(document.getElementById('sefi'));
+    }
     window.addEventListener('load', function(){       // warm the cache so the steps switch instantly
       setTimeout(function(){ Object.keys(PCT).forEach(function(k){ (new Image()).src = 'assets/sefi/' + k + '_full.webp'; (new Image()).src = 'assets/sefi/' + k + '_crop.webp'; }); }, 1200);
     });
-    go('coarse');
+    go('image');
   })();
 
   /* ------------------------------------------------------------ results charts (paper, Table 1) */
