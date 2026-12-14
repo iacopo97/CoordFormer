@@ -6,232 +6,427 @@
 <title>CoordFormer: Give Me Any Coordinates and I Will Give You Labels</title>
 <meta name="description" content="CoordFormer (WACV 2027): a coordinate-based architecture for semantic segmentation of very-high-resolution images.">
 <meta property="og:title" content="CoordFormer: Give Me Any Coordinates and I Will Give You Labels">
-<meta property="og:description" content="A coordinate-based architecture that predicts labels at arbitrary spatial locations, for very-high-resolution semantic segmentation.">
+<meta property="og:description" content="WACV 2027. A coordinate-based architecture that predicts labels at arbitrary pixel locations, for very-high-resolution semantic segmentation.">
 <meta property="og:image" content="assets/teaser.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className += ' js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
   :root{
     --paper:#E7ECEC;
     --panel:#F4F7F7;
     --ink:#11181B;
+    --night:#0B1114;
+    --night-2:#121B20;
     --graphite:#5A666B;
+    --mist:#9FB0B5;
     --rule:#C3CDCE;
     --rule-strong:#9BA9AB;
     --signal:#1F3BD0;
-    --sans:"IBM Plex Sans", system-ui, sans-serif;
+    --signal-2:#5B74FF;
+    --sans:"Times New Roman", Tinos, Times, "Liberation Serif", serif;
     --mono:"IBM Plex Mono", ui-monospace, monospace;
   }
-
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--sans);
-    font-size:17px;
-    line-height:1.62;
-    -webkit-font-smoothing:antialiased;
-  }
-
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(31,59,208,.3)}
   a:hover{border-bottom-color:var(--signal)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--signal-2);outline-offset:3px}
+  img{max-width:100%}
 
-  .shell{max-width:800px;margin:0 auto;padding:0 28px}
+  .shell{max-width:960px;margin:0 auto;padding:0 28px}
+  .narrow{max-width:800px}
 
-  header{padding:72px 0 0;text-align:center}
+  /* ---------------------------------------------------------------- hero */
+  .hero{position:relative;background:var(--night);color:#EAF0F2;overflow:hidden;min-height:660px;display:flex;flex-direction:column}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .shell{position:relative;z-index:1;padding-top:56px;padding-bottom:28px;text-align:center;width:100%;flex:1;display:flex;align-items:center;justify-content:center}
+  .hero-card{display:inline-block;max-width:860px;padding:34px 40px 30px}
+  .hero-card *{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75),0 0 42px rgba(0,0,0,.55)}
+  .venue{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.08em;
+    color:#DCE3FF;border:1px solid rgba(201,211,255,.4);padding:6px 12px;border-radius:999px;background:rgba(31,59,208,.28)}
+  .venue i{width:7px;height:7px;border-radius:50%;background:#8FA0FF;box-shadow:0 0 12px #8FA0FF}
+  h1{font-size:clamp(42px,7.4vw,80px);line-height:1;letter-spacing:-.01em;font-weight:700;margin:20px 0 0;color:#fff}
+  h1 .sub{display:block;font-size:clamp(19px,2.6vw,28px);line-height:1.25;letter-spacing:-.012em;font-weight:400;color:#D5DEE2;margin-top:14px}
+  .authors{margin:28px 0 0;font-size:17.5px;color:#fff;font-weight:500}
+  .authors span{white-space:nowrap;margin:0 8px}
+  .authors sup,.affil sup{font-size:11px;font-family:var(--mono);color:#AEBBFF}
+  .affil{margin:8px 0 0;color:#C2CDD1;font-size:15px;line-height:1.7}
+  .affil span{white-space:nowrap;margin:0 9px}
+  .resources{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:28px 0 0}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;font-size:15px;font-weight:500;line-height:1;border-radius:999px;border:1px solid rgba(234,240,242,.32)}
+  .btn svg{width:16px;height:16px;flex:none}
+  a.btn{background:#EAF0F2;color:var(--night);border-color:#EAF0F2;text-shadow:none}
+  a.btn:hover{background:#fff;border-color:#fff;transform:translateY(-1px)}
+  span.btn{color:#C2CDD1;border-style:dashed}
+  .legend{position:relative;z-index:1;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;
+    font-family:var(--mono);font-size:12px;color:#C2CDD1;padding:0 20px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(8,12,15,.55);padding:3px 8px;border-radius:999px}
+  .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .legend .cap{color:#DCE3E6}
 
-  h1{
-    font-size:clamp(32px,5.2vw,52px);
-    line-height:1.05;letter-spacing:-.026em;font-weight:600;margin:0;
-  }
-  h1 .sub{
-    display:block;font-size:clamp(18px,2.5vw,25px);line-height:1.22;
-    letter-spacing:-.012em;font-weight:400;color:var(--graphite);margin-top:12px;
-  }
-
-  .venue{margin:18px 0 0;font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.04em;color:var(--signal)}
-
-  .authors{margin:26px 0 0;font-size:17px}
-  .authors span{white-space:nowrap;margin:0 6px}
-  .authors sup{font-size:11px;font-family:var(--mono);color:var(--signal)}
-  .affil{margin:10px 0 0;color:var(--graphite);font-size:15px;line-height:1.7}
-  .affil span{white-space:nowrap;margin:0 8px}
-  .affil sup{font-size:11px;font-family:var(--mono);color:var(--signal)}
-
-  .resources{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px 0 0}
-  .resources a,.resources span{
-    border:1px solid var(--rule-strong);padding:9px 17px;font-size:15px;font-weight:500;
-    display:inline-flex;align-items:center;gap:9px;line-height:1;
-  }
-  .resources svg{width:15px;height:15px;flex:none}
-  .resources a svg{fill:currentColor;stroke:currentColor;stroke-width:0}
-  .resources a svg path{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .resources span svg path{fill:currentColor;stroke:none}
-  .resources a{background:var(--panel);color:var(--ink)}
-  .resources a:hover{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-  .resources span{color:var(--graphite);font-weight:400;border-style:dashed;background:none}
-
-  .teaser{margin:56px 0 0}
+  /* ---------------------------------------------------------------- teaser + stats */
+  .teaser{margin:-1px 0 0;padding:56px 0 0}
   .teaser img{display:block;width:100%;height:auto;border:1px solid var(--rule-strong);background:var(--panel)}
-  figcaption{font-size:14px;color:var(--graphite);line-height:1.5;margin-top:12px;text-align:left}
+  figcaption{font-size:14px;color:var(--graphite);line-height:1.55;margin-top:12px;text-align:left}
 
-  main{padding:60px 0 0}
-  section{margin-bottom:56px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:44px 0 0}
+  .stat{background:var(--panel);border:1px solid var(--rule);padding:18px 18px 16px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--signal),var(--signal-2))}
+  .stat b{display:block;font-family:var(--sans);font-size:36px;font-weight:700;letter-spacing:0;color:var(--ink);line-height:1.05}
+  .stat b small{font-size:16px;color:var(--graphite);margin-left:3px}
+  .stat span{display:block;font-size:13.5px;color:var(--graphite);line-height:1.4;margin-top:8px}
 
-  h2{
-    font-size:15px;font-weight:600;margin:0 0 18px;
-    padding-bottom:9px;border-bottom:1px solid var(--rule-strong);
-  }
+  /* ---------------------------------------------------------------- sections */
+  main{padding:64px 0 0}
+  section{margin-bottom:84px}
+  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);margin:0 0 8px}
+  h2{font-size:clamp(28px,3.6vw,36px);line-height:1.15;letter-spacing:0;font-weight:700;margin:0 0 20px}
+  h3{font-size:17px;font-weight:600;margin:0 0 6px}
   p{margin:0 0 18px}
   p:last-child{margin-bottom:0}
+  .lead{font-size:19px;line-height:1.6;color:#26323A}
+
+  .figure{background:#fff;border:1px solid var(--rule-strong);padding:18px}
+  .figure img{display:block;width:100%;height:auto}
+  .figure-method{padding:18px 0}
+  .figure-method img{width:76%;margin:0 auto}
+  @media (max-width:820px){ .figure-method img{width:100%} }
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 0}
+  .step{background:var(--panel);border:1px solid var(--rule);padding:18px}
+  .step .n{font-family:var(--mono);font-size:12px;color:var(--signal);letter-spacing:.08em}
+  .step p{font-size:15px;color:#33414A;margin:0}
+
+  /* ---------------------------------------------------------------- SEFI demo */
+  .demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin:26px 0 0}
+  .demo canvas{width:100%;height:auto;display:block;border:1px solid var(--rule-strong);background:#fff;image-rendering:pixelated}
+  .demo-ui{display:flex;flex-direction:column;gap:10px}
+  .seg{display:flex;flex-direction:column;gap:8px}
+  .seg button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--rule);background:var(--panel);font-size:15px;line-height:1.4}
+  .seg button .k{font-family:var(--mono);font-size:12px;color:var(--graphite);padding-top:2px;min-width:16px}
+  .seg button small{display:block;color:var(--graphite);font-size:13px;margin-top:3px}
+  .seg button[aria-pressed="true"]{border-color:var(--signal);background:#fff;box-shadow:inset 3px 0 0 var(--signal)}
+  .seg button[aria-pressed="true"] .k{color:var(--signal)}
+  .meter{border:1px solid var(--rule);background:#fff;padding:12px 14px}
+  .meter .row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--graphite)}
+  .meter .row b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .meter .bar{height:8px;background:#E3E9EA;margin-top:8px;position:relative;overflow:hidden}
+  .meter .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--signal),var(--signal-2));transition:width .6s ease}
+  .demo-note{font-size:13px;color:var(--graphite);line-height:1.5}
+
+  /* ---------------------------------------------------------------- results */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+  .tabs button{all:unset;cursor:pointer;font-size:14.5px;font-weight:500;padding:8px 14px;border:1px solid var(--rule-strong);background:var(--panel)}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .metrics{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .metrics button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;padding:5px 10px;border:1px solid var(--rule);color:var(--graphite);background:#fff}
+  .metrics button[aria-pressed="true"]{border-color:var(--signal);color:var(--signal)}
+  .chart{background:#fff;border:1px solid var(--rule-strong);padding:18px 18px 12px}
+  .chart .note{font-size:12.5px;color:var(--graphite);margin:0 0 12px;font-family:var(--mono)}
+  .barrow{display:grid;grid-template-columns:190px 1fr 70px;gap:12px;align-items:center;margin:0 0 9px;font-size:14px}
+  .barrow .name{color:#33414A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barrow .name small{color:var(--graphite);font-size:12px}
+  .barrow .track{height:18px;background:#EEF2F3;position:relative}
+  .barrow .fill{position:absolute;left:0;top:0;bottom:0;background:#A9B6BA;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .barrow.ours .name{color:var(--ink);font-weight:600}
+  .barrow.ours .fill{background:linear-gradient(90deg,var(--signal),var(--signal-2))}
+  .barrow .val{font-family:var(--mono);font-size:13px;text-align:right}
+  .barrow.ours .val{color:var(--signal);font-weight:500}
+  .qual{margin:26px 0 0}
+
+  .xp-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 12px}
+  .xp-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 14px}
+  .xp-thumbs button{all:unset;cursor:pointer;position:relative;border:2px solid transparent;background:#fff;line-height:0}
+  .xp-thumbs button img{width:100%;height:76px;object-fit:cover;display:block;filter:saturate(.85)}
+  .xp-thumbs button span{position:absolute;left:0;right:0;bottom:0;font:500 11.5px/1.3 var(--sans);color:#fff;padding:14px 7px 5px;
+    background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xp-thumbs button[aria-pressed="true"]{border-color:var(--signal)}
+  .xp-thumbs button[aria-pressed="true"] img{filter:none}
+  .xp-view{position:relative;overflow:hidden;background:#0B1114;border:1px solid var(--rule-strong);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .xp-view.zoomed{touch-action:none;cursor:grab}
+  .xp-view.zoomed.panning{cursor:grabbing}
+  .xp-layer{position:absolute;inset:0;overflow:hidden}
+  .xp-stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  .xp-stage img{display:block;max-width:none;-webkit-user-drag:none}
+  .xp-handle{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:ew-resize;z-index:3}
+  .xp-handle span{position:absolute;top:50%;left:-19px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff;
+    box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:600 14px/1 var(--mono);color:var(--ink)}
+  .xp-tag{position:absolute;top:10px;z-index:4;font:500 12.5px/1 var(--sans);color:#fff;background:rgba(11,17,20,.72);padding:6px 9px;border-radius:4px;pointer-events:none}
+  .xp-tag.l{left:10px}.xp-tag.r{right:10px;background:var(--signal)}
+  .xp-zoom{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;gap:4px}
+  .xp-zoom button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 8px;box-sizing:border-box;text-align:center;font:500 14px/30px var(--mono);
+    color:var(--ink);background:rgba(244,247,247,.92);border-radius:4px}
+  .xp-zoom output{font:500 12px/30px var(--mono);color:#fff;background:rgba(11,17,20,.72);padding:0 8px;border-radius:4px}
+  .xp-loading{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;font:500 13px var(--mono);color:#C2CDD1;
+    background:rgba(11,17,20,.55);transition:opacity .2s}
+  .xp-loading[hidden]{display:flex;opacity:0;pointer-events:none}
+  .xp-note{font-size:13px;color:var(--graphite);margin-top:10px}
+  @media (max-width:820px){ .xp-thumbs{grid-template-columns:repeat(3,1fr)} .xp-thumbs button img{height:64px} }
+
+  .effgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 0}
+  .callout{border-left:3px solid var(--signal);background:var(--panel);padding:12px 14px;font-size:14.5px;color:#33414A}
+  .callout b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 
   .status{border-left:3px solid var(--signal);background:var(--panel);padding:16px 18px}
   .status p{font-size:15.5px;color:var(--graphite);margin:0}
   .status strong{color:var(--ink);font-weight:600}
 
-  .table-wrap{overflow-x:auto;border:1px solid var(--rule-strong);background:var(--panel)}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
-  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
-  th{font-weight:600;font-size:13.5px;color:var(--graphite)}
-  tbody tr:last-child td{border-bottom:0}
-  td:nth-child(4){font-family:var(--mono);font-size:13.5px;font-weight:500;white-space:nowrap}
-  td:nth-child(2){white-space:nowrap}
-  td:nth-child(5){font-family:var(--mono);font-size:13.5px;color:var(--graphite);white-space:nowrap}
-  .who{white-space:normal}
-  .who{display:block;font-family:var(--sans);font-size:12.5px}
-
   .cite{border:1px solid var(--rule-strong);background:var(--panel)}
-  .cite header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule);text-align:left}
+  .cite header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule)}
   .cite header span{font-size:13.5px;color:var(--graphite)}
   .cite button{font:500 13px/1 var(--sans);background:var(--ink);color:var(--panel);border:0;padding:7px 14px;cursor:pointer}
   .cite pre{margin:0;padding:16px 14px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7}
 
-  footer{border-top:1px solid var(--rule-strong);padding:24px 0 64px;font-size:14px;color:var(--graphite)}
-  footer p{margin:0}
+  footer{background:var(--night);color:var(--mist);padding:28px 0 40px;font-size:14px}
+  footer a{color:#C9D3FF;border-bottom-color:rgba(201,211,255,.35)}
 
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .js .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .steps,.callouts{grid-template-columns:1fr}
+    .demo{grid-template-columns:1fr}
+    .effgrid{grid-template-columns:1fr}
+    .barrow{grid-template-columns:120px 1fr 58px}
+    .barrow .name small{display:none}
+  }
   @media (max-width:640px){
-    header{padding-top:44px}
-    main{padding-top:44px}
+    .hero .shell{padding-top:28px}
+    .hero-card{padding:24px 18px 22px}
     .authors span,.affil span{display:block;margin:2px 0}
   }
-  @media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important}}
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.001ms !important;scroll-behavior:auto !important}
+    .js .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
 
+<header class="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="shell">
+    <div class="hero-card">
+      <span class="venue"><i></i>WACV 2027</span>
+      <h1>CoordFormer
+        <span class="sub">Give Me Any Coordinates and I Will Give You Labels</span>
+      </h1>
+      <p class="authors">
+        <span>Iacopo Curti<sup>1</sup></span>
+        <span>Pierluigi Zama Ramirez<sup>2</sup></span>
+        <span>Alioscia Petrelli<sup>3</sup></span>
+        <span>Luigi Di Stefano<sup>1</sup></span>
+      </p>
+      <p class="affil">
+        <span><sup>1</sup>CVLab, University of Bologna</span>
+        <span><sup>2</sup>Ca' Foscari University of Venice</span>
+        <span><sup>3</sup>SINA company</span>
+      </p>
+      <nav class="resources" aria-label="Paper resources">
+        <a class="btn" href="https://arxiv.org/abs/2609.08660">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M9.5 1H4a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5V5L9.5 1Zm0 1.6L11.9 5H9.5V2.6ZM5 7.5h6M5 10h6M5 12.2h3.6"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://arxiv.org/pdf/2609.08660">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M8 1.5v9m0 0L4.8 7.3M8 10.5l3.2-3.2M2.5 12.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/></svg>
+          PDF
+        </a>
+        <span class="btn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8a7.2 7.2 0 0 0-2.3 14c.36.07.5-.15.5-.35v-1.3c-2 .44-2.43-.96-2.43-.96-.33-.84-.8-1.06-.8-1.06-.66-.45.05-.44.05-.44.73.05 1.11.75 1.11.75.65 1.11 1.7.79 2.12.6.06-.47.25-.79.46-.97-1.6-.18-3.28-.8-3.28-3.56 0-.79.28-1.43.74-1.93-.07-.18-.32-.91.07-1.9 0 0 .6-.19 1.98.74a6.9 6.9 0 0 1 3.6 0c1.37-.93 1.97-.74 1.97-.74.4.99.15 1.72.07 1.9.46.5.74 1.14.74 1.93 0 2.77-1.68 3.38-3.28 3.56.26.22.49.66.49 1.33v1.97c0 .2.13.42.5.35A7.2 7.2 0 0 0 8 .8Z"/></svg>
+          Code &amp; models: coming soon
+        </span>
+      </nav>
+    </div>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span class="cap">CoordFormer on a MaSS13K test image, one query at a time:</span>
+    <span><i style="background:#FF5A5F"></i>person</span><span><i style="background:#A78BFA"></i>building</span>
+    <span><i style="background:#3DDC84"></i>vegetation</span><span><i style="background:#D9A441"></i>ground</span>
+    <span><i style="background:#4D8BFF"></i>sky</span><span><i style="background:#22D3EE"></i>water</span><span><i style="background:#F2994A"></i>other</span>
+  </div>
+</header>
+
+<div class="shell">
+  <figure class="teaser reveal">
+    <img src="assets/teaser.jpg" alt="Segmentation results on MaSS13K, DIS5K and KPIs, with zoomed crops showing thin structures and fine boundaries.">
+    <figcaption>
+      Segmentation results by CoordFormer on MaSS13K (left), DIS5K (center) and KPIs (right). CoordFormer predicts
+      labels directly at selected pixel locations, so thin structures and fine boundaries are segmented at full
+      resolution, on images of up to 52k × 56k pixels.
+    </figcaption>
+  </figure>
+
+  <div class="stats reveal" aria-label="Highlights">
+    <div class="stat"><b data-count="92.30" data-dec="2">92.30</b><span>mIoU on MaSS13K test, +4.1 over MaSSFormer</span></div>
+    <div class="stat"><b data-count="0.9178" data-dec="4">0.9178</b><span>Dice on KPIs whole-slide images, +0.022 over the best prior method</span></div>
+    <div class="stat"><b>~<span data-count="14" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">14</span><small>%</small></b><span>of the pixels queried with SEFI on MaSS13K</span></div>
+    <div class="stat"><b>&lt;<span data-count="6" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">6</span><small>GB</small></b><span>GPU memory for a 64-megapixel image, where MaSSFormer runs out of memory</span></div>
+  </div>
+</div>
+
+<main>
+<div class="shell narrow">
+
+  <section class="reveal">
+    <p class="kicker">Abstract</p>
+    <h2>Segmentation as a function of the pixel coordinate</h2>
+    <p class="lead">
+      Semantic segmentation on very-high-resolution images remains challenging due to the high computational
+      cost and the difficulty of capturing fine-grained details. We propose CoordFormer, a novel
+      coordinate-based architecture for semantic segmentation that predicts labels at arbitrary spatial
+      locations through a Coordinate Decoder equipped with a Localized Cross-Attention mechanism.
+    </p>
+    <p>
+      The decoder combines coordinate embeddings with high-resolution local patch features and interacts with global
+      tokens extracted from a downsampled image processed by a ViT foundation encoder, enabling rich semantic context
+      while preserving pixel-level precision. This design enables flexible inference at arbitrary resolutions while
+      keeping memory low on very-high-resolution inputs, and supports an efficient semantic-edge-focused strategy that
+      concentrates computation along boundaries, maintaining fine-grained accuracy while reducing latency and
+      computational cost. CoordFormer achieves state-of-the-art performance on MaSS13K and outperforms comparably sized
+      and higher-parameter methods on DIS5K and KPIs, demonstrating its effectiveness for high-quality,
+      very-high-resolution semantic segmentation.
+    </p>
+  </section>
+
+</div>
 <div class="shell">
 
-  <header>
-    <h1>CoordFormer
-      <span class="sub">Give Me Any Coordinates and I Will Give You Labels</span>
-    </h1>
-    <p class="venue">WACV 2027</p>
+  <section class="reveal" id="method">
+    <p class="kicker">Method</p>
+    <h2>One look at the image, then any coordinate you want</h2>
+    <div class="figure figure-method">
+      <img src="assets/architecture.svg" alt="CoordFormer architecture: a ViT encoder on the downsampled image, a query built from the coordinate and its full-resolution patch, and Localized Cross-Attention on the encoder tokens around the coordinate.">
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01 &middot; ENCODER</div><h3>Global context, once</h3>
+        <p>A DINOv3 ViT encodes the whole image resized to 2048&times;2048. Features from four depths form the token grid.</p></div>
+      <div class="step"><div class="n">02 &middot; QUERY</div><h3>Coordinate + full-res patch</h3>
+        <p>Each query pixel is described by Fourier features of its position and an embedding of its 8&times;8 full-resolution patch.</p></div>
+      <div class="step"><div class="n">03 &middot; LOCAL ATTENTION</div><h3>Attend only where it matters</h3>
+        <p>Localized Cross-Attention looks at the 2&times;2 neighbourhood of tokens around the coordinate, so the cost grows linearly with the number of queries.</p></div>
+    </div>
+  </section>
 
-    <p class="authors">
-      <span>Iacopo Curti<sup>1</sup></span>
-      <span>Pierluigi Zama Ramirez<sup>2</sup></span>
-      <span>Alioscia Petrelli<sup>3</sup></span>
-      <span>Luigi Di Stefano<sup>1</sup></span>
+  <section class="reveal" id="sefi">
+    <p class="kicker">Semantic-Edge-Focused Inference</p>
+    <h2>Spend the queries on the boundaries</h2>
+    <p>
+      Inside a region every pixel has the same label, so CoordFormer first queries a coarse grid (one pixel in 8&times;8),
+      then re-queries at full resolution only the pixels that lie both near a semantic boundary of the coarse map and on
+      an image edge. Try it on a toy image:
     </p>
-    <p class="affil">
-      <span><sup>1</sup>CVLab, University of Bologna</span>
-      <span><sup>2</sup>Ca' Foscari University of Venice</span>
-      <span><sup>3</sup>SINA company</span>
-    </p>
-
-    <nav class="resources" aria-label="Paper resources">
-      <a href="https://arxiv.org/abs/2609.08660">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1H4a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5V5L9.5 1Zm0 1.6L11.9 5H9.5V2.6ZM5 7.5h6M5 10h6M5 12.2h3.6"/></svg>
-        arXiv
-      </a>
-      <span>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.36.07.5-.15.5-.35v-1.3c-2 .44-2.43-.96-2.43-.96-.33-.84-.8-1.06-.8-1.06-.66-.45.05-.44.05-.44.73.05 1.11.75 1.11.75.65 1.11 1.7.79 2.12.6.06-.47.25-.79.46-.97-1.6-.18-3.28-.8-3.28-3.56 0-.79.28-1.43.74-1.93-.07-.18-.32-.91.07-1.9 0 0 .6-.19 1.98.74a6.9 6.9 0 0 1 3.6 0c1.37-.93 1.97-.74 1.97-.74.4.99.15 1.72.07 1.9.46.5.74 1.14.74 1.93 0 2.77-1.68 3.38-3.28 3.56.26.22.49.66.49 1.33v1.97c0 .2.13.42.5.35A7.2 7.2 0 0 0 8 .8Z"/></svg>
-        Code: coming soon
-      </span>
-    </nav>
-
-    <figure class="teaser">
-      <img src="assets/teaser.jpg"
-           alt="Segmentation results on MaSS13K, DIS5K and KPIs, with zoomed crops showing thin structures and fine boundaries.">
-      <figcaption>
-        Segmentation results by CoordFormer on MaSS13K (left), DIS5K (center) and KPIs (right).
-        CoordFormer predicts labels directly at selected pixel locations, enabling highly detailed
-        segmentation of very-high-resolution images and capturing thin structures and fine boundaries.
-      </figcaption>
-    </figure>
-  </header>
-
-  <main>
-
-    <section>
-      <h2>Abstract</h2>
-      <p>
-        Semantic segmentation on very-high-resolution images remains challenging due to the high computational
-        cost and the difficulty of capturing fine-grained details. We propose CoordFormer, a novel
-        coordinate-based architecture for semantic segmentation that predicts labels at arbitrary spatial
-        locations through a Coordinate Decoder equipped with a Localized Cross-Attention mechanism. The decoder
-        combines coordinate embeddings with high-resolution local patch features and interacts with global tokens
-        extracted from a downsampled image processed by a ViT foundation encoder, enabling rich semantic context
-        while preserving pixel-level precision.
-      </p>
-      <p>
-        This design enables flexible inference at arbitrary resolutions while keeping memory low on
-        very-high-resolution inputs, and supports an efficient semantic-edge-focused strategy that concentrates
-        computation along boundaries, maintaining fine-grained accuracy while reducing latency and computational
-        cost. CoordFormer achieves state-of-the-art performance on MaSS13K and outperforms comparably sized and
-        higher-parameter methods on DIS5K and KPIs, demonstrating its effectiveness for high-quality,
-        very-high-resolution semantic segmentation.
-      </p>
-    </section>
-
-    <section>
-      <h2>Results</h2>
-      <p>CoordFormer-S (DINOv3-S+ encoder, 29.9&nbsp;M parameters) on the three very-high-resolution benchmarks
-        of the paper (Table&nbsp;1).</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Dataset</th><th>Split</th><th>Metrics</th><th>CoordFormer</th><th>Best competitor</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>MaSS13K</td><td>test</td><td>mIoU / BIoU / BF1</td><td>92.30 / 52.40 / .5916</td><td>88.21 / 48.39 / .5593 <span class="who">MaSSFormer</span></td></tr>
-            <tr><td>DIS5K</td><td>DIS-TE (1–4)</td><td>F<sub>β</sub><sup>x</sup> / F<sub>β</sub><sup>w</sup> / M / HCE<sub>γ</sub></td><td>.899 / .876 / .032 / 806</td><td>.896 / .858 / .035 / 916 <span class="who">BiRefNet (Swin-L, 215&nbsp;M)</span></td></tr>
-            <tr><td>KPIs</td><td>test</td><td>Dice</td><td>0.9178</td><td>0.8958 <span class="who">MuViT + UNETR</span></td></tr>
-          </tbody>
-        </table>
+    <div class="demo">
+      <canvas id="sefi-canvas" width="480" height="300" aria-label="Toy SEFI demo"></canvas>
+      <div class="demo-ui">
+        <div class="seg" role="group" aria-label="SEFI steps">
+          <button type="button" data-step="0" aria-pressed="false"><span class="k">0</span><span>Image<small>the input, at full resolution</small></span></button>
+          <button type="button" data-step="1" aria-pressed="true"><span class="k">1</span><span>Coarse grid<small>query one pixel per 8&times;8 block</small></span></button>
+          <button type="button" data-step="2" aria-pressed="false"><span class="k">2</span><span>Boundary candidates<small>blocks where the coarse labels change</small></span></button>
+          <button type="button" data-step="3" aria-pressed="false"><span class="k">3</span><span>Refine<small>query those pixels at full resolution</small></span></button>
+        </div>
+        <div class="meter" aria-live="polite">
+          <div class="row"><span>pixels queried</span><b id="sefi-pct">1.6%</b></div>
+          <div class="bar"><i id="sefi-bar" style="width:1.6%"></i></div>
+        </div>
+        <p class="demo-note">Toy illustration of the idea. On MaSS13K, SEFI queries about 14% of the pixels. The full
+          procedure, which also checks image edges, is shown below.</p>
       </div>
-    </section>
+    </div>
+    <div class="figure" style="margin-top:22px">
+      <img src="assets/sefi.png" alt="SEFI overview: CoordFormer queries a coarse grid, the upsampled semantic boundaries are intersected with image edges, and the selected pixels are re-queried.">
+    </div>
+  </section>
 
-    <section>
-      <h2>Code</h2>
-      <div class="status">
-        <p><strong>Code coming soon.</strong>
-        Training and evaluation code, along with the checkpoints used for the results in the paper,
-        will be published in this repository. Watch it to be notified when the release lands.</p>
+  <section class="reveal" id="results">
+    <p class="kicker">Results</p>
+    <h2>Results on three very-high-resolution benchmarks</h2>
+    <div class="tabs" role="tablist" aria-label="Benchmark">
+      <button type="button" role="tab" data-ds="mass" aria-selected="true">MaSS13K</button>
+      <button type="button" role="tab" data-ds="dis" aria-selected="false">DIS5K</button>
+      <button type="button" role="tab" data-ds="kpis" aria-selected="false">KPIs</button>
+    </div>
+    <div class="metrics" id="metric-buttons"></div>
+    <div class="chart" role="tabpanel">
+      <p class="note" id="chart-note"></p>
+      <div id="bars"></div>
+    </div>
+  </section>
+
+  <section class="reveal" id="explore">
+    <p class="kicker">Qualitative results</p>
+    <h2>Zoom into the details</h2>
+    <p>Full-resolution comparisons from the supplementary material. Drag the slider to compare CoordFormer with the main
+      competitor, the ground truth or the input image; use <b>+</b> / <b>&minus;</b> or double-click to zoom
+      (Ctrl/&#8984; + scroll also works), and drag to pan.</p>
+    <div class="xp-bar">
+      <div class="tabs" role="tablist" aria-label="Dataset" id="xp-ds">
+        <button type="button" role="tab" data-ds="mass13k" aria-selected="true">MaSS13K vs MaSSFormer</button>
+        <button type="button" role="tab" data-ds="dis5k" aria-selected="false">DIS5K vs BiRefNet</button>
       </div>
-    </section>
+      <div class="metrics" id="xp-left-choice" aria-label="Compare with">
+        <button type="button" data-left="comp" aria-pressed="true">Competitor</button>
+        <button type="button" data-left="gt" aria-pressed="false">Ground truth</button>
+        <button type="button" data-left="rgb" aria-pressed="false">Image</button>
+      </div>
+    </div>
+    <div class="xp-thumbs" id="xp-thumbs"></div>
+    <div class="xp-view" id="xp-view">
+      <div class="xp-layer" id="xp-l"><div class="xp-stage"><img alt=""></div></div>
+      <div class="xp-layer" id="xp-r"><div class="xp-stage"><img alt=""></div></div>
+      <div class="xp-handle" id="xp-handle" role="slider" tabindex="0" aria-label="Comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>&#8596;</span></div>
+      <span class="xp-tag l" id="xp-tag-l">MaSSFormer</span><span class="xp-tag r">CoordFormer</span>
+      <div class="xp-zoom">
+        <button type="button" id="xp-out" aria-label="Zoom out">&minus;</button>
+        <output id="xp-z">1&times;</output>
+        <button type="button" id="xp-in" aria-label="Zoom in">+</button>
+        <button type="button" id="xp-reset" aria-label="Reset view">&#8634;</button>
+      </div>
+      <div class="xp-loading" id="xp-loading">loading full-resolution images&hellip;</div>
+    </div>
+    <p class="xp-note" id="xp-note"></p>
+  </section>
 
-    <section>
-      <h2>Acknowledgements</h2>
-      <p>
-        We acknowledge ISCRA for awarding this project access to the LEONARDO supercomputer, owned by the
-        EuroHPC Joint Undertaking, hosted by CINECA (Italy).
-      </p>
-    </section>
+  <section class="reveal" id="efficiency">
+    <p class="kicker">Efficiency</p>
+    <h2>Memory follows the query batch, not the image size</h2>
+    <p>CoordFormer queries the image in batches of coordinates, so GPU memory depends on the batch size and stays low
+      as the input grows. Measured on a single RTX A6000 (48&nbsp;GB) with inputs of 8, 12 and 64 megapixels.</p>
+    <div class="effgrid">
+      <div class="figure"><img src="assets/efficiency_memory.svg" alt="GPU memory versus input megapixels for MaSSFormer and CoordFormer."></div>
+      <div class="figure"><img src="assets/efficiency_time.svg" alt="Inference time versus input megapixels for MaSSFormer and CoordFormer."></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>4.5&nbsp;GB</b> peak memory at 64&nbsp;Mpx with 1,000 queries per batch</div>
+      <div class="callout"><b>3.4&nbsp;s</b> for a 64&nbsp;Mpx image with SEFI (50,000 queries per batch)</div>
+      <div class="callout"><b>OOM</b> for MaSSFormer at 64&nbsp;Mpx; 17&nbsp;GB already at 12&nbsp;Mpx</div>
+    </div>
+  </section>
 
-    <section>
-      <h2>BibTeX</h2>
-      <div class="cite">
-        <header>
-          <span>WACV 2027</span>
-          <button type="button" id="copy">Copy</button>
-        </header>
+</div>
+<div class="shell narrow">
+
+  <section class="reveal">
+    <p class="kicker">Code</p>
+    <div class="status">
+      <p><strong>Code and models coming soon.</strong>
+      Training and evaluation code, the efficiency benchmark and the checkpoints used for the results in the paper
+      will be published here. Watch this repository to be notified when they are released.</p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <p class="kicker">Citation</p>
+    <div class="cite">
+      <header>
+        <span>WACV 2027</span>
+        <button type="button" id="copy">Copy</button>
+      </header>
 <pre id="bib">@inproceedings{curti2027coordformer,
   title     = {CoordFormer: Give Me Any Coordinates and I Will Give You Labels},
   author    = {Curti, Iacopo and Zama Ramirez, Pierluigi and
@@ -240,32 +435,378 @@
                Applications of Computer Vision (WACV)},
   year      = {2027}
 }</pre>
-      </div>
-    </section>
+    </div>
+  </section>
 
-  </main>
-
-  <footer>
-    <p>CoordFormer · WACV 2027 · <a href="https://arxiv.org/abs/2609.08660">arXiv:2609.08660</a></p>
-  </footer>
+  <section class="reveal">
+    <p class="kicker">Acknowledgements</p>
+    <p>
+      This work was partially supported by DAIS &ndash; Ca' Foscari University of Venice within the IRIDE-B program.
+      We acknowledge ISCRA for awarding this project access to the LEONARDO supercomputer, owned by the
+      EuroHPC Joint Undertaking, hosted by CINECA (Italy). We also thank SINA for its support of this research.
+    </p>
+  </section>
 
 </div>
+</main>
+
+<footer>
+  <div class="shell">CoordFormer &middot; WACV 2027 &middot; <a href="https://arxiv.org/abs/2609.08660">arXiv:2609.08660</a></div>
+</footer>
 
 <script>
-document.getElementById("copy").addEventListener("click", function(){
-  var btn = this;
-  var text = document.getElementById("bib").textContent;
-  var done = function(msg){
-    btn.textContent = msg;
-    setTimeout(function(){ btn.textContent = "Copy"; }, 1800);
-  };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ done("Copied"); },
-                                            function(){ done("Select and copy"); });
-  } else {
-    done("Select and copy");
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ------------------------------------------------------------ hero: CoordFormer's prediction, revealed query by query */
+  // Labels predicted by CoordFormer (SEFI) on MaSS13K test image 52774, 400x300, run-length encoded "<class><run base36>."
+  var LBL = {w: 400, h: 300, rle: "3b.58.317.53.39.56d.2n.522.3b.55.319.55.39.56c.2n.522.39.51.32.56.3a.52.3v.56.39.56b.2n.522.3e.55.39.52.3d.53.3g.55.39.56b.2n.522.3f.55.38.53.3c.53.3c.51.34.55.39.56a.2n.522.3h.54.38.52.3c.54.3b.52.33.56.38.56a.2n.522.3i.54.38.52.3d.52.3b.53.33.56.38.569.2n.522.3k.53.38.51.3r.53.33.56.37.569.2n.51m.21.5f.3i.51.314.53.33.57.36.569.2n.51b.2c.5f.3i.52.314.53.33.59.33.569.2n.5s.21.5a.2k.5f.3j.53.313.53.33.5a.31.569.2n.5k.29.57.2n.5f.36.52.3b.52.316.52.32.5b.31.568.2n.5f.2e.55.2p.5f.36.53.3a.51.318.52.31.56l.2n.5a.2i.52.2s.5f.35.55.3k.51.3z.51.31.56k.2n.56.2m.52.2s.5f.35.55.3k.52.311.56j.2n.53.21j.5f.34.57.31n.56i.2n.52.21k.5f.35.57.31n.56h.2n.53.21j.5f.39.54.319.53.3a.56h.2n.53.21j.5f.32.53.31i.53.33.54.33.56g.2n.53.21j.5f.33.53.33.52.31d.52.34.54.34.56e.2n.53.21j.53.31.5b.34.53.32.57.319.52.34.55.31.56f.2n.53.21j.5c.32.51.35.53.32.56.31a.52.33.56l.2n.53.21j.52.32.51.31.55.3a.53.32.55.31b.52.32.56l.2n.53.21j.51.31.51.31.56.3b.54.32.54.3w.51.3e.53.32.56k.2n.53.21e.31.22.32.21.52.31.53.31.52.3c.54.32.53.3x.51.31.51.3d.52.31.56l.2m.53.21e.31.21.33.53.31.54.3f.54.32.52.3y.51.31.51.3d.52.31.56k.2m.53.210.31.2i.53.31.51.3j.54.32.52.3y.51.31.51.3c.53.31.56j.2m.53.21d.36.21.31.51.31.51.31.52.3g.55.32.51.3y.54.3c.56m.2n.52.2z.32.23.31.27.34.24.51.32.52.3i.56.31.51.3z.54.3c.52.31.56i.2n.52.2o.32.29.31.22.31.28.39.52.31.51.31.51.3h.57.310.52.31.52.3c.56k.2n.52.2o.32.2a.32.2a.36.21.32.51.3l.58.310.54.3c.56k.2j.31.23.31.51.2p.31.2a.32.2a.38.51.32.51.3e.51.34.59.3z.52.31.51.3d.56j.2h.36.51.34.2l.33.29.37.21.31.22.39.52.3f.53.33.59.310.53.3e.56i.2g.3c.2k.34.28.39.22.33.21.36.51.3h.52.33.5a.3z.53.3e.56i.2f.38.51.34.2h.39.27.39.21.37.23.31.53.3f.53.31.5a.310.55.3c.56h.2e.39.52.35.2e.3a.26.3b.21.35.24.52.31.51.3f.53.31.5a.310.56.33.51.38.568.31.57.2f.38.51.37.27.32.25.39.27.3i.22.31.51.3k.5b.310.57.31.53.38.565.35.55.2f.38.52.37.22.31.21.34.25.3a.26.3g.25.52.3k.5a.3n.51.3d.5b.37.563.31.54.31.51.32.54.2f.37.52.37.21.3a.22.3a.29.32.21.3c.21.3o.5a.3m.52.3e.5b.36.562.31.51.31.51.31.51.31.51.31.55.29.34.21.39.51.35.23.39.23.3a.26.318.59.3m.52.3f.5b.36.562.35.51.31.51.31.51.31.52.29.34.21.3f.22.3a.23.3d.24.315.5b.3m.52.3h.5a.35.537.24.52r.32.51.32.51.33.54.29.3j.23.3b.21.3e.23.317.5a.3n.52.3h.5a.35.536.25.52o.34.51.34.51.33.52.29.3j.24.3q.22.31a.57.3o.51.3i.5a.34.535.26.522.31.5l.39.51.31.51.33.29.3k.21.31.21.3p.21.31.21.31c.55.3o.51.3j.5a.34.534.27.521.31.56.31.51.31.5d.31.51.33.51.32.52.31.53.29.31d.21.31f.54.318.5a.34.533.27.520.31.52.31.52.32.51.32.51.31.5b.33.51.32.51.32.51.31.53.2a.31e.21.311.51.3c.53.3k.51.3n.5a.35.532.27.52.22.51.22.51u.3b.5d.34.51.31.51.32.51.33.29.31d.22.312.53.3b.53.3j.51.3o.5a.34.52w.2m.51r.33.51.3b.51.32.57.33.51.35.51.31.52.2a.31c.21.314.53.3b.52.3k.51.3o.5a.33.52r.2r.51r.3e.51.31.52.31.57.3b.51.29.32j.53.34.52.34.53.3j.52.3o.5a.33.52q.2r.515.31.5l.3e.51.35.51.31.51.31.51.3c.51.32.25.32l.54.34.53.31.54.3j.52.3o.5b.32.52q.2r.511.32.52.31.52.34.5c.22.3k.52.31.52.39.51.36.23.32o.52.37.57.3i.53.3o.5b.31.52b.29.56.2r.5z.3d.59.25.3m.51.31.52.3c.51.32.23.32h.51.36.54.37.55.3i.53.3o.5b.31.526.2e.56.2r.5y.38.51.32.51.32.57.27.3l.51.31.53.3c.52.32.23.32h.51.35.51.31.54.36.55.3h.54.3o.5b.31.521.2i.56.2r.5y.33.51.31.51.37.58.26.3m.51.31.51.31.51.34.51.38.51.21.32.21.32i.51.35.52.31.56.34.56.3f.55.3n.5b.31.521.2i.56.2s.5x.3d.58.27.3l.54.33.51.37.52.33.21.31.21.32p.51.32.56.34.56.33.52.39.55.3o.52c.2i.56.2s.5y.3e.56.27.3m.51.31.51.31.51.3g.21.321.01.3q.53.32.52.33.56.31.54.39.56.3n.52d.2h.57.2r.5h.31.5g.33.51.39.53.31.53.27.3k.51.32.52.3i.21.32t.53.33.5e.39.56.3n.52d.2h.56.2s.5h.36.5b.34.51.3b.2c.3n.51.31.51.3d.23.32v.53.33.5e.38.57.3a.51.3b.52d.21f.5g.38.5b.33.52.38.2e.315.21.31.21.32u.53.34.5c.38.57.3a.52.3b.52c.21f.5g.39.5a.3e.2b.3n.51.3l.23.32t.53.35.5a.38.58.37.55.3a.516.22.514.21f.5d.31.51.31.51.39.58.31.51.31.51.3f.26.3r.51.3b.21.34.26.32t.54.34.59.38.58.36.56.3b.513.2a.5y.21f.5e.3f.51.23.3k.27.3n.51.31.53.3b.22.32.25.32v.53.35.59.37.59.36.56.3a.511.2c.5z.21f.5b.3h.24.31.21.3i.27.3n.52.3f.22.33.23.32w.53.34.59.37.5a.35.57.39.511.2c.5z.21f.5c.3e.21.31.23.35.51.39.21.35.28.3n.54.33h.53.34.58.37.5b.34.58.39.510.2d.5y.21h.5a.3e.22.32.21.33.51.3e.21.32.27.3o.53.333.52.3e.53.34.58.36.5b.32.5a.39.510.2d.5y.21f.51.21.57.22.32.21.3c.22.32.22.31.21.54.3d.28.3p.52.31.51.21.330.52.3f.53.33.58.35.5d.32.5a.38.5u.31.51.32.52.31.2c.5y.21k.53.21.3j.21.31.22.33.52.3e.28.3o.55.21.3i.21.32h.53.3f.5d.35.5e.31.5b.37.5v.31.51.32.51.31.2d.5x.21k.53.22.3j.24.32.51.38.21.35.28.3l.51.31.51.31.55.31.21.3i.21.32f.55.33.52.39.5d.35.5f.31.5b.37.5j.33.51.31.57.34.51.2d.5g.31.5f.31.2u.33.2n.53.22.3i.25.3b.21.35.27.3j.22.33.51.31.52.31.52.3k.21.32f.57.31.52.3a.5d.34.5g.31.5c.34.5h.37.54.31.53.31.51.32.51.22.31.28.32.5i.26.57.32.51.2m.31.25.35.2d.33.23.31.25.3k.25.3h.23.3m.24.34.53.331.5b.3a.5d.33.5w.32.53.31.5d.33.51.35.53.31.52.31.52.31.51.28.35.5f.2a.56.31.52.2o.32.22.38.26.3d.23.3j.26.3a.21.3v.26.33.51.331.5d.39.5d.32.5j.31.5g.31.5f.32.51.31.52.34.53.31.52.31.51.32.28.31.21.35.5a.31.52.2a.52.31.54.31.51.2m.31.21.32.21.38.24.3g.23.3i.28.315.24.336.5e.34.51.33.510.31.5g.33.51.33.58.32.51.37.54.31.53.32.28.31.21.34.51.31.58.31.54.29.51.21.51.32.52.31.51.2g.32.24.31.21.3a.23.3i.23.39.21.38.28.316.23.31e.01.31r.5f.33.52.32.510.31.5g.36.51.31.58.33.52.31.56.31.52.33.51.28.3a.5b.21.31.27.51.31.51.32.52.32.2h.32.21.31.22.3w.23.35.22.3a.29.3d.22.3q.21.31h.01.31r.21.51m.31.55.32.55.31.51.3b.55.32.51.31.51.33.53.31.55.33.29.36.51.32.51.32.52.31.55.34.21.31.23.53.31.51.31.51.32.2g.35.21.31.22.33.21.3q.24.31.21.31.22.3a.2b.3d.23.326.01.31r.21.51m.31.53.32.52.32.51.31.52.32.51.37.51.33.53.31.51.31.51.33.51.31.57.31.52.31.27.3a.52.31.53.31.55.33.21.31.25.52.36.51.2e.35.21.31.21.31.21.37.22.3l.26.31.21.3b.2c.31.21.39.22.328.01.319.03.3f.21.51l.31.51.31.53.35.51.34.51.3a.55.31.51.33.52.31.51.31.55.31.51.34.24.37.21.33.55.31.51.31.55.32.21.33.24.51.33.55.2f.33.24.33.21.31.22.34.21.3k.26.32.21.3a.24.34.25.3a.22.328.02.316.05.3f.21.51n.31.51.33.51.32.51.39.51.35.52.31.53.32.52.31.51.33.51.31.51.37.51.31.25.3a.52.31.52.31.51.31.52.32.51.33.21.33.23.57.32.2f.31.21.31.26.31.22.31.21.32.21.31.21.3i.27.32.21.3b.23.34.25.32l.02.3x.03.3q.21.51m.3b.51.31.51.31.51.39.55.31.52.32.51.31.53.3c.26.35.21.33.57.32.52.31.52.33.27.52.36.2d.31.22.31.27.32.22.3o.28.3k.24.32m.01.3y.02.3r.21.51m.36.51.33.51.3g.54.31.51.33.51.31.51.32.51.3a.26.3d.51.31.51.32.52.35.21.31.26.52.36.2f.32.21.31.25.34.22.32.23.3h.29.3j.23.32n.01.31r.21.51e.31.57.3a.53.33.51.3a.54.31.52.35.51.3c.29.36.51.33.51.36.51.31.51.34.26.53.32.21.32.2c.31.23.32.25.38.24.37.21.38.21.31.21.31.27.338.01.31r.21.516.21.51.31.22.33.51.31.54.3b.51.33.52.31.51.35.51.33.53.31.55.3h.2a.32.21.33.51.32.51.32.51.33.51.36.21.31.24.51.32.22.33.2c.31.24.31.21.3b.25.35.23.31.21.39.23.31.23.332.03.34.01.31r.21.514.24.37.52.31.51.3h.51.31.52.3a.53.33.51.32.51.31.51.32.52.37.24.31.26.37.21.3f.26.51.31.51.24.31.21.31.27.31.21.33.22.31.21.31.22.3a.23.36.22.37.21.33d.01.31.01.34.01.31r.21.5t.31.5c.3b.52.3h.51.31.51.34.51.35.53.31.51.32.54.33.52.39.29.39.21.3f.24.32.51.31.24.34.25.32.21.3q.21.31.21.37.22.334.03.32.01.36.05.31.01.31q.21.5p.32.52.32.51.31.57.3e.51.3t.51.31.51.35.53.32.51.33.51.38.23.31.24.3b.21.3m.24.34.25.3s.22.31.21.31.21.36.21.31.21.331.04.32.01.35.08.31q.21.5o.33.52.32.55.3h.51.31.51.3o.51.33.51.34.51.31.51.32.54.32.51.39.51.27.3p.21.32.21.36.21.31.21.34.25.3a.21.3j.22.32j.01.3s.03.38.09.3v.04.3r.21.5m.31.51.38.55.3h.51.3o.52.39.56.36.51.34.51.32.51.28.3o.22.3b.21.34.23.3v.22.32j.02.311.0a.3a.06.41.3e.04.3e.41.32.41.39.21.5o.34.52.32.53.317.52.36.51.32.54.31.53.32.53.31.51.37.51.26.34.21.312.23.33g.01.38.01.3t.08.31.01.3a.08.3e.01.3t.21.5k.32.51.39.52.32.51.3h.51.3h.51.36.51.36.51.31.51.32.51.32.52.31.51.31.55.38.27.316.21.32y.01.35.02.3t.01.3l.08.31.01.39.09.318.21.5k.3c.51.31.52.312.51.31.51.31.51.31.51.38.51.34.53.34.51.3d.23.310.21.37.21.32w.02.35.02.3r.09.38.02.35.07.32.01.39.08.319.21.5g.31.52.3g.51.31n.51.36.52.31e.21.333.01.31.01.33.05.3p.0a.37.0g.31.01.39.06.31b.21.5g.32.52.3g.52.313.51.33.51.3j.53.340.05.3c.04.33.01.3p.0c.38.0g.31t.21.5k.36c.05.39.41.05.34.01.39.03.3c.0c.3c.08.31y.21.5c.32.51.31.51.31.55.369.04.39.42.3i.05.3b.03.3m.06.31f.08.36.05.31.21.5d.33.51.32.54.36j.45.3h.07.31r.02.3p.0a.34.08.22.58.32.52.31.51.37.51.345.01.32b.43.3k.08.31q.07.3d.0c.6a.08.22.57.33.52.31.51.32.51.31.51.31.52.325.01.31z.01.313.01.315.45.32f.0b.39.04.6n.06.22.54.32.51.33.52.31.52.34c.01.313.01.313.44.32d.01.32.0d.613.03.34.52.31.52.31.52.31.52.3b.51.321.01.332.04.3y.45.36.43.31p.04.39.0h.618.02.3a.51.35k.02.3y.44.3g.02.31f.0c.31.07.66.03.61e.01.3p.51.363.45.3e.06.3i.0b.39.0i.620.01.61.34u.01.31x.43.32.41.34.41.34.01.41.01.32.06.3g.0t.62b.02.33u.01.3z.01.31u.44.3c.0d.32.05.35.0j.62o.03.33u.01.3y.03.31h.0b.42.01.3e.015.62r.03.33u.01.3y.02.33.42.317.0a.41.06.3h.0i.67.01.61.04.631.03.342.01.3q.01.314.0c.41.0d.3g.09.63n.04.343.01.31n.0w.3g.63x.04.342.01.31g.0b.42.0q.32.04.647.05.34s.02.3h.01a.61.31.64b.06.32w.01.31v.02.31.01.37.08.31.012.64l.05.3u.01.31y.01.32.01.31v.0k.31.0q.31.64w.04.32t.01.31r.01.31.01b.64z.07.3u.03.31p.01.36.02.3d.41.3p.03.3e.017.654.01.64.09.32o.07.35.42.3w.03.35.01b.65d.0a.32g.03.33.07.43.312.0c.41.0p.65u.01.62.07.32d.07.41.31.41.01.313.0b.41.0r.65z.01.61.09.327.41.31.46.3a.42.3t.0y.667.01.64.0b.3f.02.31n.45.318.0v.65s.01.6j.02.61.0c.3h.02.333.0g.61.01.66f.05.61.01.62.03.61.08.33m.0b.66k.01.61.04.61.02.6e.33n.07.666.01.613.33m.663.03.64.01.617.33i.66d.01.61.03.64.01.6z.3i.01.32v.67q.33a.63m.11.64.11.642.01.331.63t.12.63.12.642.01.32x.63x.12.63.11.643.42.33.41.32o.641.12.62.12.643.41.32j.64b.12.61.13.643.32f.64g.12.61.12.644.327.64o.14.61.12.642.31z.61f.11.63f.18.642.31s.61m.12.63e.17.643.318.09.61.31.61p.11.65.12.63d.19.642.311.0d.61u.12.64.12.63d.19.642.3p.03.38.07.622.12.63.12.63d.19.642.3l.0a.31.03.62b.12.62.12.63d.18.643.3d.0h.62g.13.61.12.63c.18.644.35.0h.61.01.62m.17.63c.17.644.0h.62t.17.63b.17.645.0a.631.17.63a.16.646.02.639.17.63a.16.67h.18.638.16.67i.18.638.16.63t.02.65.06.63d.17.638.16.63z.03.63.02.63c.18.637.16.63s.01.66.03.61.04.63d.17.636.17.63r.03.69.04.63e.17.635.16.63t.02.65.03.61.04.63f.16.635.16.63z.09.63g.16.633.17.63z.09.63g.18.631.17.63q.01.68.09.63h.16.631.18.63n.08.63.0a.63g.18.62h.12.6h.17.63q.07.64.08.63h.17.62d.1c.6b.17.641.08.63i.17.62b.1f.68.18.63x.03.65.04.63i.18.629.1i.66.18.643.06.63j.17.628.1k.65.17.647.03.63j.18.626.1m.63.18.649.01.63k.17.626.1n.62.18.61.18.611.31.66j.18.61o.03.6e.1n.62.1j.63w.02.63m.18.61l.0a.69.1n.62.1l.619.31.62j.04.63l.18.6n.31.6b.31.6h.0i.65.11a.6i.31.6c.31.62x.04.63m.18.6c.13.6z.0n.63.11a.63r.05.63m.18.68.1a.31.6u.0p.62.11b.6c.31.63e.04.63n.18.66.1c.6u.0q.61.11b.6b.31.63.31.6c.31.61.31.6b.31.62k.04.63o.18.64.1e.6r.0t.11c.6k.31.66.31.66q.18.63.1h.66.31.6f.31.62.0t.11c.67.31.6c.31.65.32.6k.31.666.18.61.1i.6l.31.63.0s.11d.67j.1s.64.31.65.31.63.02.69.0r.11e.02.63.32.65.31.6g.31.69.31.66f.1s.63.31.66.07.31.66.0r.11e.04.66.31.6d.31.65n.31.62.31.6c.31.6p.1t.64.0c.31.02.65.0r.11e.05.31.63.31.68.32.6y.31.64t.34.61.31.6v.32.03.1u.62.04.31.07.31.04.63.0s.11f.04.6d.31.6f.31.68.31.69.31.61.31.64s.31.61.32.63.32.62.31.61.31.62.32.6j.01.31.01.31.02.1u.31.03.32.0d.62.0s.11f.05.65.31.6b.31.61.31.64.31.69.31.61.31.647.31.6w.32.62.31.68.31.63.31.6b.31.66.06.31.02.1u.02.31.05.31.02.31.0e.31.0m.11e.05.6e.31.6e.02.61.01.65.03.31.68.31.64h.31.67.31.61.31.62.32.62.31.61.31.64.31.6i.07.31.01.32.1u.01.31.01.31.06.31.0i.31.0i.11f.06.63.31.6j.31.62.0j.61.31.648.31.67.31.6b.31.61.32.61.31.62.31.67.32.68.31.68.07.31.01.31.01.1u.33.02.32.03.31.011.11g.06.62.31.66.31.61.32.64.31.65.0j.31.04.31.02.6c.31.62n.31.65.32.68.31.67.31.6w.31.62.31.61.34.67.31.62.31.69.31.67.07.31.01.33.1v.3a.0e.31.0l.11h.07.6b.32.63.31.61.31.01.31.07.31.0m.66.05.62v.31.64.31.61.31.6a.31.6i.31.61.31.6d.32.61.32.62.31.67.32.6b.31.64.07.32.01.32.1v.35.0s.31.0c.11h.08.67.31.64.31.62.31.0g.31.08.31.02.31.06.61.0m.629.31.6h.31.64.31.6h.31.66.31.65.32.67.31.61.32.61.32.61.31.65.33.08.61.31.64.03.31.04.36.1u.34.03.31.02.31.0b.66.01.64.01.62.09.11i.08.31.65.32.62.33.61.32.02.31.01.32.0a.31.0b.31.0y.622.31.66.31.69.31.612.31.64.32.62.31.61.34.62.31.61.04.33.08.31.0a.31.02.36.1u.34.03.31.02.32.0a.31.66.31.68.06.1j.01.1z.08.32.65.31.61.34.61.32.02.31.01.32.0d.31.0q.31.0i.61d.31.6u.31.68.31.62.31.62.31.6b.31.6k.31.65.31.61.31.62.33.64.31.04.33.08.32.09.38.01.1v.33.01.32.03.31.01.31.08.6a.31.66.06.11k.07.32.01.62.31.61.31.64.31.61.32.01.31.03.31.0h.31.01.31.01.31.014.61a.31.67.31.6b.31.68.31.61.31.67.32.61.31.63.31.61.31.66.31.69.31.6b.31.61.31.65.33.62.34.61.32.02.31.02.33.06.33.0a.39.1v.32.01.33.01.31.0a.32.62.31.6e.01.11p.07.32.02.61.31.61.31.63.32.61.32.01.31.0j.31.01.31.01a.61a.31.63.31.64.32.63.31.61.31.66.31.64.32.61.31.66.31.64.31.61.31.61.31.67.31.62.31.61.31.63.31.67.31.63.33.62.31.61.31.61.31.62.32.61.33.01.31.04.33.03.37.03.31.05.3a.1w.06.31.01.31.01.32.01.31.01.63.31.6a.31.63.11s.02.31.02.31.01.32.03.31.61.31.64.31.61.34.0i.31.01.31.03.31.017.6i.31.6o.32.6b.31.63.31.6d.31.61.33.64.32.61.31.63.32.62.32.6e.31.67.31.62.34.62.31.61.31.61.31.61.33.61.33.02.31.03.34.02.37.02.31.06.3a.1w.02.35.01.39.63.31.68.31.62.11t.03.33.01.31.03.32.61.31.64.36.04.31.0a.32.01.31.05.32.016.6j.31.6o.31.6b.31.63.31.68.31.61.31.62.31.61.32.64.34.63.31.63.31.65.33.65.32.6c.31.61.31.63.31.65.37.06.3c.01.31.01.31.06.3a.1y.31.01.3e.62.31.67.31.61.11w.01.36.01.31.01.34.61.39.01.31.0b.31.01.32.03.31.02.31.019.616.31.61.31.66.33.61.31.6e.31.64.32.62.34.61.32.61.33.65.31.63.31.63.32.62.31.6c.31.61.31.68.38.01.32.03.3f.07.3a.1y.3f.61.34.67.11y.36.01.34.61.31.61.39.01.32.0a.31.05.31.03.31.0n.31.0l.66.31.6y.31.61.31.62.31.63.31.6c.31.61.31.69.31.61.31.61.31.61.31.61.31.65.31.63.31.63.31.65.31.61.31.6e.31.61.31.61.31.61.31.64.39.02.3c.03.31.02.31.01.32.01.3d.1x.3f.61.33.66.31.11z.3d.61.3c.0a.32.02.31.04.32.0o.31.04.32.0e.615.33.65.31.61.31.61.31.61.32.69.32.63.32.62.32.61.31.63.31.63.31.62.31.61.31.69.31.62.32.61.31.61.31.62.32.64.31.61.31.61.33.61.32.61.31.61.38.03.3d.02.32.01.3h.01.113.39.62.31.61.32.65.121.3o.01.31.08.32.01.31.06.31.01.31.05.33.0i.31.0g.6e.31.6r.32.61.31.68.32.61.31.61.31.62.31.63.31.61.31.64.31.61.31.62.33.61.31.62.31.62.32.61.31.62.31.62.31.62.31.62.31.61.31.61.31.61.31.65.31.62.32.62.31.62.31.61.33.62.317.01.31.01.114.38.62.34.62.31.61.123.3n.01.31.02.31.05.3a.02.33.01.31.02.32.06.31.02.31.06.31.0i.614.33.62.31.61.31.64.31.61.31.64.31.62.32.61.31.61.32.63.33.61.32.62.36.62.31.61.32.67.31.61.31.61.31.61.32.64.31.67.31.62.31.62.31.61.32.62.318.03.31.113.33.61.32.61.31.61.33.62.33.61.124.3a.01.3b.01.31.02.31.05.31.01.38.01.36.01.33.04.31.04.31.02.34.0l.6t.31.68.34.61.31.62.31.64.32.67.33.63.31.65.31.61.31.61.31.61.34.63.31.62.32.61.31.64.33.64.31.65.31.62.31.64.31.61.31.61.32.61.33.62.31c.114.36.61.31.61.31.61.31.61.32.127.3n.02.31.04.32.01.3j.02.33.01.31.02.31.01.33.0s.64.31.6j.31.61.31.66.32.61.33.62.33.63.31.64.31.61.31.61.31.62.32.61.31.61.34.61.31.61.33.62.31.61.33.62.31.65.31.62.31.62.31.62.32.6c.31.61.31.63.35.62.31c.113.31.61.33.61.31.62.34.61.31.128.3m.02.31.04.3k.01.36.03.32.01.31.04.31.0t.64.31.6e.32.68.31.62.31.61.31.61.31.61.32.61.33.6h.31.61.31.62.32.61.31.61.33.62.33.61.32.62.32.62.32.61.31.62.31.66.32.65.31.62.03.31.01.34.01.61.31b.113.31.61.33.61.32.61.33.61.31.61.129.3o.03.3g.01.32.01.32.02.31.01.31.03.34.01.33.01.31.0v.6i.31.68.31.61.33.61.31.62.33.62.32.62.31.63.31.6e.34.61.31.65.31.62.32.63.31.63.32.63.31.6d.01.33.02.31j.114.61.33.61.32.62.31.61.31.61.12b.35.61.3h.62.41.3m.01.32.02.32.01.33.06.32.06.31.01.32.0l.31.6e.31.61.31.68.35.61.31.63.32.61.35.64.32.64.31.61.31.63.31.61.36.63.31.62.31.62.32.64.33.62.31.62.32.61.31.61.31.61.31.63.04.32.01.31.02.31j.113.33.61.32.62.35.12c.34.62.310.01.35.01.31.03.34.06.35.01.32.02.33.0m.31.68.31.63.31.62.31.68.32.61.39.61.34.65.32.63.32.62.31.62.38.61.32.62.32.62.32.61.32.61.31.62.32.63.32.62.32.61.31.63.04.32.01.32.01.35.01.31e.112.31.61.3a.12e.33.62.316.02.31.02.32.01.32.02.31.01.35.01.32.01.34.0n.32.61.01.63.31.61.31.64.31.61.31.68.32.61.32.61.33.63.33.61.31.65.31.62.33.61.34.61.32.61.38.62.36.61.31.62.31.61.31.65.31.62.32.61.32.01.31.04.33.01.31.02.35.01.31e.112.39.61.31.12f.33.62.318.01.32.01.37.03.3c.01.31.0l.31.05.32.66.32.61.31.66.36.61.32.62.33.61.32.62.32.61.31.62.32.62.31.64.39.61.31.62.31.62.35.61.32.61.32.62.31.61.31.61.31.63.31.61.31.05.31.01.31.02.31.02.34.01.31e.113.34.61.35.12g.32.62.315.01.34.03.36.01.33.01.31.01.38.02.31.0k.31.05.31.01.61.04.61.01.31.67.31.61.35.61.38.61.31.63.37.61.33.61.31.61.3e.62.33.61.35.64.33.61.32.61.31.61.33.05.32.01.31.02.31l.112.37.61.31.12h.32.62.319.01.31.02.38.02.3c.01.32.0j.32.01.31.02.31.02.33.03.33.66.35.62.31.62.37.63.33.61.32.62.32.61.32.61.3e.61.32.61.33.61.31.61.31.61.31.61.34.61.31.61.35.01.31.04.32.01.33.01.31k.112.31.61.35.61.31.12h.319.02.33.02.31.01.34.01.31.04.32.01.39.01.32.0i.32.01.33.03.32.02.31.01.31.01.32.01.64.32.61.35.61.36.61.32.62.31.61.32.62.31.61.35.61.31.61.3c.64.31.61.39.61.32.64.35.04.31t.111.34.62.32.12j.31b.04.31.02.31.02.33.02.3h.09.31.07.36.01.31.01.33.01.31.01.31.01.32.03.31.01.37.61.31.61.37.62.31.61.34.61.34.61.31.61.3i.61.31.61.32.62.31.61.32.61.33.62.324.111.34.61.32.12k.319.01.32.04.32.02.3k.01.32.09.31.07.36.01.31.01.32.01.31.01.32.01.32.05.3b.61.36.61.31.61.34.61.35.61.3l.61.32.61.32.61.37.61.31.61.322.111.37.12l.319.01.31.03.31.01.3o.01.31.04.31.01.31.02.32.06.36.01.35.01.36.05.39.61.38.61.32.61.34.61.31.61.3q.61.3c.61.323.110.35.61.33.12k.31b.04.35.01.3m.04.32.03.32.01.31.03.36.01.39.01.32.05.3b.61.37.61.33.61.34.61.32.61.37.61.32w.110.3a.12k.319.02.32.01.3s.04.33.02.36.01.3c.02.32.01.32.02.3j.61.33.61.32.61.31.61.316.61.323.110.35.61.35.12j.327.01.35.02.33.01.3g.02.31.01.36.01.3n.61.31.61.33.62.311.61.323.110.3c.12i.329.02.33.01.3r.01.3r.62.317.61.322.110.3a.61.31.12j.328.02.3o.01.3d.61.3e.61.33h.110.3d.12i.328.01.31c.61.3t.61.32t.110.39.61.33.12j.31c.01.3v.01.31.01.3i.01.3b.01.318.61.32t.110.3a.61.32.12j.31c.01.3o.01.37.03.3h.01.3b.01.342.1z.3c.61.31.18.31.12b.31b.02.3v.03.3h.01.34e.1z.3e.18.31.12c.31a.03.3u.04.3g.01.3b.01.3w.61.335.1n.31.1b.3e.18.31.12c.320.01.37.03.3f.02.34e.1z.3e.18.31.12c.328.03.34u.110.3e.18.31.12c.320.01.38.02.34u.1z.3f.18.31.12d.320.01.38.01.34v.1y.3f.12m.320.02.31.01.35.01.34g.61.3g.1w.3f.12p.31x.02.356.1e.31.1f.3g.18.31.12h.31w.03.356.1c.31.1h.3f.12q.31x.02.355.1w.3e.12q.31x.02.355.1w.3e.12r.31x.01.355.1w.3e.12r.373.1x.3d.12t.371.1x.3e.12t.370.1u.31.13.3d.12v.31t.01.354.1y.3d.12w.31t.01.352.1w.31.13.3c.12w.31s.02.352.1v.31.14.3d.12p.31.14.31t.02.352.1i.31.1h.3d.12p.31.15.31t.01.353.110.3c.12p.32.13.36x.111.3c.1a.31.12e.372.1q.31.1a.3c.12o.373.1r.31.19.3c.12o.374.1p.31.1a.3b.17.31.12h.374.1n.31.1c.3b.16.31.12i.374.1e.31.1m.3a.15.31.12j.374.112.39.14.31.12k.374.1m.31.1e.3a.12p.374.1l.31.1f.3a.13.31.12l.374.1k.31.1g.3a.12.31.11.31.12k.375.111.39.11.31.12n.331.01.342.1j.31.1g.31.11.39.11.31.12m.332.03.340.1z.31.12.3a.11.31.12l.332.04.33z.1u.32.12.31.13.3a.12n.332.06.33y.1e.31.11.31.19.32.17.31.12.3a.12l.333.08.33w.1o.32.15.31.16.39.12m.333.09.33v.1m.32.18.31.15.38.12n.333.0b.33t.1j.34.16.31.11.31.16.36.12p.333.0d.33r.1i.34.14.31.11.31.11.31.11.31.11.31.13.36.12p.333.0f.33p.1d.31.13.31.11.32.14.31.11.31.11.31.12.31.16.32.12.31.11.31.12l.335.0g.33p.1b.31.13.34.13.34.11.31.11.31.18.31.12.31.1h.31.121.33a.0h.33o.14.32.11.31.16.34.11.31.16.32.1d.31.11.31.1i.31.11v.33d.0i.33n.15.31.12.31.14.35.12.31.13.33.1f.31.12f.31k.01.31s.0j.33m.12.32.18.31.11.33.12.32.12.33.1c.31.11.31.1n.31.18.31.11k.33d.0l.33l.1a.35.12.31.13.33.1d.31.11.31.11.31.1i.31.1b.31.11k.33d.0m.33k.12.31.12.31.14.31.11.32.12.31.13.33.11.31.1c.33.1h.31.1d.33.11j.33d.0n.33i.16.31.12.32.11.32.14.31.11.34.1e.32.11.31.1d.31.1g.33.11j.33d.0o.33h.18.32.11.32.15.31.11.32.1g.32.11.31.1u.33.1c.31.116.33d.0q.33g.16.35.16.33.1h.31.1x.33.1d.31.12.31.112.33d.0s.33e.15.35.16.34.1h.31.11.31.1v.33.1e.31.1i.31.1m.33c.0t.33d.14.33.11.32.15.34.1c.31.14.34.1v.33.13.31.1a.31.1i.31.1m.33c.0v.33b.14.37.14.32.1i.31.11.31.1m.31.1a.33.14.31.1a.31.1g.33.1l.33c.0w.33a.13.37.13.31.11.31.11.31.1i.31.11.31.1k.31.1b.33.15.31.19.31.1g.33.1l.33c.0x.33a.11.37.15.33.1j.33.1c.32.15.31.1c.33.16.31.18.31.15.31.1a.33.1l.33c.0z.33g.15.32.1g.31.12.33.14.31.16.32.1k.35.14.31.19.31.1f.33.1l.33c.010.33e.12.35.1g.37.15.31.13.32.1d.31.18.35.15.31.16.31.11.31.1c.31.12.34.1k.33c.011.33d.14.32.13.33.15.32.11.31.11.34.12.32.18.31.1g.31.17.35.16.31.15.31.12.31.1e.34.1k.33d.012.33b.14.32.18.33.13.32.12.32.11.31.18.32.1p.36.16.31.17.31.14.31.17.31.11.34.1k.33f.011.33a.13.34.17.38.11.33.11.32.16.32.13.31.13.31.1b.31.14.31.11.36.17.31.12.31.13.31.1e.34.1k.33h.011.337.14.36.13.33.11.31.11.36.11.31.12.32.14.32.12.31.11.32.13.31.1b.32.14.36.17.31.12.31.14.31.1c.36.1j.33i.012.334.14.34.11.31.13.33.11.31.11.31.11.37.11.32.14.34.17.31.18.38.12.37.17.31.16.31.14.31.18.35.1k.33i.011.334.13.37.12.34.12.38.11.31.11.31.14.32.12.31.16.31.15.33.11.31.14.31.14.37.18.31.15.31.15.31.17.36.1j.33k.010.333.12.37.12.34.11.32.11.37.11.31.11.31.13.32.16.32.11.31.14.32.1e.38.17.31.15.32.1d.36.1e.31.13.33m.0z.331.12.38.11.34.11.33.11.31.12.31.12.34.14.31.15.31.11.31.11.31.13.32.12.31.19.31.13.38.17.32.15.31.1c.37.1f.33q.0y.331.11.38.11.31.11.33.11.32.11.34.12.36.12.32.17.32.12.32.12.31.1b.31.13.38.18.32.14.31.14.32.16.37.15.31.18.33t.0x.33f.11.31.11.35.12.35.12.32.19.31.11.32.11.32.11.33.19.31.12.38.16.31.12.31.14.32.1c.37.1c.32.12.33r.0u.31.04.33a.11.32.12.32.14.36.12.31.18.38.18.32.13.33.11.39.15.31.13.31.14.31.13.32.17.37.1b.32.12.31.11.33r.0s.31.02.31.03.335.11.32.11.31.11.31.11.3d.11.32.18.36.1a.32.11.31.13.3b.12.31.12.31.13.31.14.31.14.32.16.37.15.31.14.32.14.33u.0q.31.02.31.04.32z.11.31.11.36.11.31.11.35.11.31.11.38.18.36.14.33.11.31.17.31.11.31.11.39.12.31.17.32.12.32.13.32.16.38.15.31.13.32.14.33w.0n.31.04.31.05.32x.11.33.11.33.11.31.12.32.11.33.11.38.12.31.14.36.18.31.17.31.12.32.11.39.1b.31.12.32.14.31.16.3a.13.32.11.32.12.31.11.33y.0r.32.06.32u.11.33.11.32.13.31.11.34.12.34.11.35.15.35.11.31.16.32.15.31.11.31.15.31.11.3a.13.31.15.32.13.31.1b.3b.12.31.11.32.13.341.0q.32.06.32x.12.32.13.35.11.36.11.35.14.37.16.31.17.32.14.31.12.3b.13.31.17.31.12.31.15.31.14.3c.13.33.14.342.0i.31.05.33.05.32x.12.31.13.32.11.37.11.31.12.34.12.37.17.31.14.38.16.3c.12.31.17.31.12.32.13.32.14.3d.12.32.14.345.0g.31.06.32.05.32.01.32t.12.32.14.31.11.36.11.31.13.35.11.36.16.31.12.33.13.31.17.31.13.3c.11.32.14.31.13.31.12.31.14.31.14.3d.11.33.13.347.0e.31.07.32.04.31.01.31.03.32r.11.32.14.38.12.31.12.35.11.36.16.34.11.35.1a.31.11.31.11.3a.11.32.18.31.12.31.17.31.11.3h.12.349.0d.31.07.33.03.31.01.31.04.32q.12.31.14.31.11.36.11.32.12.38.11.32.15.34.12.37.14.31.16.3c.11.31.14.31.14.32.11.31.13.33.13.3h.12.36.12.343.0j.34.01.32.01.31.05.32p.11.32.15.36.11.33.11.38.11.33.15.33.11.31.12.36.1c.3b.11.31.13.32.15.31.11.33.12.32.13.3p.12.345.08.31.08.32.01.31.01.31.02.31.05.31.01.32m.12.31.12.31.11.31.11.35.12.31.12.37.13.33.13.3k.17.3c.14.31.16.34.14.31.13.3p.12.346.07.31.08.33.01.32.02.31.05.31.01.32m.11.33.11.32.11.35.13.31.11.38.12.33.13.31.11.3e.15.34.13.3d.13.31.16.32.11.31.14.31.13.3p.12.348.04.31.09.35.03.31.05.31.04.32i.11.33.12.38.12.3b.11.33.12.3k.17.32.11.31.11.3c.12.31.14.32.11.33.12.3s.11.32.13.348.03.31.0a.34.03.31.05.32.04.32h.11.32.12.32.11.35.12.32.11.3c.12.3j.11.31.18.3g.16.31.14.33.14.31.12.3m.12.31.13.34b.0b.33.01.31.07.33.04.32k.12.37.11.312.13.31.11.32.11.31.14.3d.13.31.11.31.14.34.12.33.12.3m.12.31.13.34c.0a.33.04.31.05.32.04.31.01.33v.11.36.15.31.11.3d.11.32.17.32.12.3q.13.32.12.34d.09.33.02.31.01.31.06.31.04.31.01.32i.11.3q.11.3q.17.31.12.3a.11.31.11.31.18.32.14.32.11.3g.12.33.13.32.12.34e.08.33.02.31.01.31.06.32.03.32j.11.31c.13.32.12.31.12.31.12.31.11.3b.12.31.19.33.12.33.12.3e.12.34.13.33.11.34g.06.32.03.34.05.32.01.33e.12.3g.11.32.13.32.11.32.14.31.12.39.11.32.1b.32.13.32.11.39.11.36.11.33.14.33.11.34i.04.32.04.32.01.32.03.32o.11.3t.11.3q.11.31.16.38.12.31.1c.32.13.32.11.39.11.3b.12.34.11.34k.02.32.04.32.05.32o.11.3r.11.31.13.3s.15.38.11.33.1c.31.13.32.11.3d.11.37.13.34s.03.31.01.31.06.33i.12.3w.11.39.11.31.13.31.19.32.12.32.11.3l.13.33c."};
+  var lab = new Uint8Array(LBL.w * LBL.h);
+  (function(){ var k = 0; LBL.rle.split('.').forEach(function(t){ if (!t) return; var c = +t[0], n = parseInt(t.slice(1), 36); lab.fill(c, k, k + n); k += n; }); })();
+  // MaSS13K classes: 0 other, 1 person, 2 building, 3 vegetation, 4 ground, 5 sky, 6 water
+  var COLORS = ['#F2994A', '#FF5A5F', '#A78BFA', '#3DDC84', '#D9A441', '#4D8BFF', '#22D3EE'];
+  var cv = document.getElementById('field'), cx = cv.getContext('2d');
+  var photo = new Image(), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var txt = {x0: 0, y0: 0, x1: 0, y1: 0};
+  var sc = 1, ox = 0, oy = 0, base = null, marks = [], queue = [], phase = 0, phaseStart = 0;
+  var COARSE = 14, FINE = 7;
+  var acc = null, accx = null;      // layer where every answered query is painted once
+  function labelAt(x, y){            // canvas px -> label of the photo pixel under it (cover fit)
+    var u = (x - ox) / (sc * photo.width), v = (y - oy) / (sc * photo.height);
+    if (u < 0 || v < 0 || u >= 1 || v >= 1) return -1;
+    return lab[Math.floor(v * LBL.h) * LBL.w + Math.floor(u * LBL.w)];
   }
-});
+  function layout(){
+    var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!photo.width) return;
+    sc = Math.max(W / photo.width, H / photo.height);
+    ox = (W - sc * photo.width) / 2; oy = (H - sc * photo.height) * 0.5;
+    base = document.createElement('canvas'); base.width = W * dpr; base.height = H * dpr;
+    var b = base.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    b.drawImage(photo, ox, oy, sc * photo.width, sc * photo.height);
+    b.fillStyle = 'rgba(7,11,14,0.30)'; b.fillRect(0, 0, W, H);
+    var card = document.querySelector('.hero-card'), cr = card.getBoundingClientRect(), hr = cv.getBoundingClientRect();
+    txt = {x0: cr.left - hr.left, y0: cr.top - hr.top, x1: cr.right - hr.left, y1: cr.bottom - hr.top};
+    var cxm = (txt.x0 + txt.x1) / 2, cym = (txt.y0 + txt.y1) / 2, rad = Math.max(txt.x1 - txt.x0, txt.y1 - txt.y0) * 0.75;
+    var g = b.createRadialGradient(cxm, cym, rad * 0.15, cxm, cym, rad);
+    g.addColorStop(0, 'rgba(7,11,14,0.62)'); g.addColorStop(0.6, 'rgba(7,11,14,0.38)'); g.addColorStop(1, 'rgba(7,11,14,0)');
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    b.fillStyle = 'rgba(234,240,242,0.08)';
+    for (var y = COARSE / 2; y < H; y += COARSE) for (var x = COARSE / 2; x < W; x += COARSE) b.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+    acc = document.createElement('canvas'); acc.width = W * dpr; acc.height = H * dpr;
+    accx = acc.getContext('2d'); accx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function coarseQueue(){
+    var q = [];
+    for (var y = COARSE / 2; y < H; y += COARSE) for (var x = COARSE / 2; x < W; x += COARSE){ var l = labelAt(x, y); if (l >= 0) q.push([x, y, l, COARSE]); }
+    return shuffle(q);
+  }
+  function fineQueue(){              // SEFI: re-query at a finer step only where the coarse labels change
+    var q = [];
+    for (var y = COARSE / 2; y < H; y += COARSE) for (var x = COARSE / 2; x < W; x += COARSE){
+      var l = labelAt(x, y), edge = false;
+      for (var dy = -1; dy <= 1 && !edge; dy++) for (var dx = -1; dx <= 1; dx++){ var m = labelAt(x + dx * COARSE, y + dy * COARSE); if (m >= 0 && m !== l){ edge = true; break; } }
+      if (!edge) continue;
+      for (var fy = y - COARSE / 2 + FINE / 2; fy < y + COARSE / 2; fy += FINE) for (var fx = x - COARSE / 2 + FINE / 2; fx < x + COARSE / 2; fx += FINE){
+        var fl = labelAt(fx, fy); if (fl >= 0) q.push([fx, fy, fl, FINE]);
+      }
+    }
+    return shuffle(q);
+  }
+  function textDim(x, y){            // points fade out smoothly towards the text, without a visible edge
+    var dx = Math.max(txt.x0 - x, 0, x - txt.x1), dy = Math.max(txt.y0 - y, 0, y - txt.y1);
+    return 0.2 + 0.8 * Math.min(1, Math.sqrt(dx * dx + dy * dy) / 90);
+  }
+  function paint(g, m, alpha){ g.globalAlpha = alpha * textDim(m[0], m[1]); g.fillStyle = COLORS[m[2]]; g.beginPath(); g.arc(m[0], m[1], m[3] === COARSE ? 3.0 : 1.7, 0, 6.283); g.fill(); }
+  function frame(now){
+    if (!base){ requestAnimationFrame(frame); return; }
+    var t = now - phaseStart;
+    if (phase === 0){ marks = []; queue = coarseQueue(); accx.clearRect(0, 0, W, H); phase = 1; phaseStart = now; t = 0; }
+    if (phase === 1 || phase === 2){
+      var rate = phase === 1 ? Math.max(8, queue.length / 260) : Math.max(12, queue.length / 200);
+      for (var i = 0; i < rate && queue.length; i++){
+        var m = queue.pop(); m.push(now);
+        paint(accx, m, m[3] === COARSE ? 0.62 : 0.8);
+        if (m[3] === COARSE && Math.random() < 0.25) marks.push(m);      // a few answered queries get a ring
+      }
+      if (!queue.length){
+        if (phase === 1){ queue = fineQueue(); phase = 2; phaseStart = now; }
+        else { phase = 3; phaseStart = now; }
+      }
+    }
+    var fade = phase === 3 ? Math.max(0, 1 - Math.max(0, t - 3500) / 1200) : 1;
+    if (phase === 3 && t > 4900){ phase = 0; }
+    cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0, W, H);
+    cx.globalAlpha = fade; cx.drawImage(acc, 0, 0, W, H);
+    var keep = [];
+    cx.strokeStyle = '#ffffff'; cx.lineWidth = 1;
+    for (var j = 0; j < marks.length; j++){
+      var mk = marks[j], age = (now - mk[4]) / 500;
+      if (age >= 1) continue;
+      keep.push(mk);
+      cx.globalAlpha = (1 - age) * 0.7 * fade * textDim(mk[0], mk[1]);
+      cx.beginPath(); cx.arc(mk[0], mk[1], 2 + age * 11, 0, 6.283); cx.stroke();
+    }
+    marks = keep; cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  function still(){                  // reduced motion: the final coarse + boundary-refined map
+    if (!base) return;
+    cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0, W, H);
+    coarseQueue().forEach(function(m){ paint(cx, m, 0.62); });
+    fineQueue().forEach(function(m){ paint(cx, m, 0.8); });
+    cx.globalAlpha = 1;
+  }
+  photo.onload = function(){ layout(); if (reduce) still(); else requestAnimationFrame(frame); };
+  photo.src = 'assets/hero.jpg';
+  window.addEventListener('resize', function(){ layout(); marks = []; phase = 0; if (reduce) still(); });
+
+  /* ------------------------------------------------------------ SEFI toy demo */
+  var sc = document.getElementById('sefi-canvas'), sx = sc.getContext('2d');
+  var SW = sc.width, SH = sc.height, B = 8;
+  var PAL = [[120,170,235],[92,170,92],[205,120,70],[235,215,120]];   // sky, tree, roof/wall, ground
+  function toyLabel(x, y){
+    var groundY = 225 + 10*Math.sin(x/37) + 6*Math.sin(x/11);
+    if (y > groundY) return 3;
+    if (x > 250 && x < 430 && y > 95 + 0.35*Math.abs(x-340)) return 2;                  // house with a pitched roof
+    var dx = (x-140)/70, dy = (y-120)/62;
+    var r = 1 + 0.18*Math.sin(7*Math.atan2(dy, dx)) + 0.07*Math.sin(19*Math.atan2(dy, dx));
+    if (dx*dx + dy*dy < r*r || (x > 132 && x < 148 && y > 150)) return 1;                 // tree crown and trunk
+    return 0;
+  }
+  var full = new Uint8Array(SW*SH);
+  for (var yy = 0; yy < SH; yy++) for (var xx = 0; xx < SW; xx++) full[yy*SW+xx] = toyLabel(xx, yy);
+  var gw = Math.ceil(SW/B), gh = Math.ceil(SH/B), coarse = new Uint8Array(gw*gh), cand = new Uint8Array(gw*gh);
+  for (var gy = 0; gy < gh; gy++) for (var gx = 0; gx < gw; gx++) coarse[gy*gw+gx] = full[Math.min(gy*B,SH-1)*SW + Math.min(gx*B,SW-1)];
+  for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++){
+    var c0 = coarse[gy*gw+gx], edge = false;
+    for (var oy = -1; oy <= 1 && !edge; oy++) for (var ox = -1; ox <= 1; ox++){
+      var ny = gy+oy, nx = gx+ox;
+      if (ny >= 0 && ny < gh && nx >= 0 && nx < gw && coarse[ny*gw+nx] !== c0){ edge = true; break; }
+    }
+    cand[gy*gw+gx] = edge ? 1 : 0;
+  }
+  var nCand = 0; for (var k = 0; k < cand.length; k++) nCand += cand[k];
+  var pctCoarse = 100*gw*gh/(SW*SH), pctRefine = 100*nCand*B*B/(SW*SH);
+  function photo(x, y, l){            // fake "image" colours with a little texture
+    var p = PAL[l], n = 4*Math.sin(x*0.9+y*1.3) + 9*Math.sin(x*0.05-y*0.04) + 5*Math.sin(y*0.11);
+    if (l === 2 && ((x>300&&x<330&&y>170&&y<205) || (x>360&&x<390&&y>170&&y<205))) return [70,90,120];   // windows
+    return [p[0]*0.85+n, p[1]*0.85+n, p[2]*0.85+n];
+  }
+  function draw(step){
+    var img = sx.createImageData(SW, SH), d = img.data;
+    for (var y = 0; y < SH; y++) for (var x = 0; x < SW; x++){
+      var i = (y*SW+x)*4, g = Math.floor(y/B)*gw + Math.floor(x/B), c;
+      if (step === 0) c = photo(x, y, full[y*SW+x]);
+      else {
+        var lab = (step === 3 && cand[g]) ? full[y*SW+x] : coarse[g];
+        c = PAL[lab];
+        if (step === 2 && cand[g]) c = [c[0]*0.55+31*0.45, c[1]*0.55+59*0.45, c[2]*0.55+208*0.45];
+      }
+      d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; d[i+3] = 255;
+    }
+    sx.putImageData(img, 0, 0);
+    if (step >= 1){
+      sx.fillStyle = 'rgba(17,24,27,0.75)';
+      for (var gy2 = 0; gy2 < gh; gy2++) for (var gx2 = 0; gx2 < gw; gx2++) sx.fillRect(gx2*B, gy2*B, 1.5, 1.5);
+    }
+    var pct = step === 0 ? 0 : step === 3 ? pctCoarse + pctRefine : pctCoarse;
+    document.getElementById('sefi-pct').textContent = step === 2 ? pctCoarse.toFixed(1) + '% (+' + pctRefine.toFixed(1) + '% to refine)'
+                                                                   : pct.toFixed(1) + '%';
+    document.getElementById('sefi-bar').style.width = (step === 2 ? pctCoarse + pctRefine : pct) + '%';
+  }
+  var stepButtons = document.querySelectorAll('.seg button');
+  stepButtons.forEach(function(b){
+    b.addEventListener('click', function(){
+      stepButtons.forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      draw(+b.dataset.step);
+    });
+  });
+  var q = /[?&]step=(\d)/.exec(location.search), s0 = q ? +q[1] : 1;
+  stepButtons.forEach(function(o){ o.setAttribute('aria-pressed', +o.dataset.step === s0 ? 'true' : 'false'); });
+  draw(s0);
+
+  /* ------------------------------------------------------------ results charts (paper, Table 1) */
+  var DATA = {
+    mass: {name: 'MaSS13K test (1,500 images)', metrics: {
+      'mIoU': {hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',92.30],['MaSSFormer','R50',88.21],['SegNeXt','MSCAN-B',88.11],['Mask2Former','R50',88.00],['MPFormer','R50',87.18],['MaSSFormer-Lite','R18',86.13]]},
+      'BIoU': {hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',52.40],['MaSSFormer','R50',48.39],['MPFormer','R50',47.17],['Mask2Former','R50',46.13],['MaSSFormer-Lite','R18',43.28],['SegNeXt','MSCAN-B',39.45]]},
+      'BF1':  {hi: true, dec: 4, v: [['CoordFormer','DINOv3-S+',0.5916],['MaSSFormer','R50',0.5593],['MPFormer','R50',0.5486],['Mask2Former','R50',0.5330],['MaSSFormer-Lite','R18',0.5086],['SegNeXt','MSCAN-B',0.4596]]}}},
+    dis: {name: 'DIS5K, DIS-TE (1–4), 2,000 images', metrics: {
+      'Fβ^w': {hi: true, dec: 3, v: [['CoordFormer','30 M',0.876],['BiRefNet','Swin-L, 215 M',0.858],['BiRefNet','Swin-B, 101 M',0.855]]},
+      'Fβ^x': {hi: true, dec: 3, v: [['CoordFormer','30 M',0.899],['BiRefNet','Swin-L, 215 M',0.896],['BiRefNet','Swin-B, 101 M',0.891]]},
+      'Sm':   {hi: true, dec: 3, v: [['BiRefNet','Swin-L, 215 M',0.901],['CoordFormer','30 M',0.900],['BiRefNet','Swin-B, 101 M',0.898]]},
+      'Eϕm':  {hi: true, dec: 3, v: [['CoordFormer','30 M',0.940],['BiRefNet','Swin-L, 215 M',0.934],['BiRefNet','Swin-B, 101 M',0.933]]},
+      'MAE':  {hi: false, dec: 3, v: [['CoordFormer','30 M',0.032],['BiRefNet','Swin-L, 215 M',0.035],['BiRefNet','Swin-B, 101 M',0.036]]},
+      'HCE':  {hi: false, dec: 0, v: [['CoordFormer','30 M',806],['BiRefNet','Swin-L, 215 M',916],['BiRefNet','Swin-B, 101 M',954]]}}},
+    kpis: {name: 'KPIs 2024 test, 12 whole-slide images (competitor scores from the KPIs benchmark paper)', metrics: {
+      'Dice': {hi: true, dec: 4, v: [['CoordFormer','2048²',0.9178],['MuViT + UNETR','2×512²',0.8958],['HoloHisto-4K','2160×3840',0.8454],['SAM-ViT-H','1024²',0.7724],['U-Net','512²',0.5499]]}}}
+  };
+  var ds = 'mass', metric = 'mIoU';
+  function fmtName(m){ return m.replace('Fβ^w','Fβw').replace('Fβ^x','Fβx'); }
+  function render(){
+    var d = DATA[ds], m = d.metrics[metric], max = Math.max.apply(null, m.v.map(function(r){ return r[2]; }));
+    document.getElementById('chart-note').textContent = d.name + ' · ' + fmtName(metric) + (m.hi ? ' (higher is better)' : ' (lower is better)');
+    var html = '';
+    m.v.forEach(function(r){
+      html += '<div class="barrow' + (r[0] === 'CoordFormer' ? ' ours' : '') + '"><span class="name">' + r[0] + ' <small>' + r[1] + '</small></span>' +
+              '<span class="track"><span class="fill" data-w="' + (100*r[2]/max) + '"></span></span><span class="val">' + r[2].toFixed(m.dec) + '</span></div>';
+    });
+    var bars = document.getElementById('bars'); bars.innerHTML = html;
+    requestAnimationFrame(function(){ bars.querySelectorAll('.fill').forEach(function(f){ f.style.width = f.dataset.w + '%'; }); });
+    var mb = document.getElementById('metric-buttons'); mb.innerHTML = '';
+    Object.keys(d.metrics).forEach(function(k){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = fmtName(k);
+      b.setAttribute('aria-pressed', k === metric ? 'true' : 'false');
+      b.addEventListener('click', function(){ metric = k; render(); });
+      mb.appendChild(b);
+    });
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(o){ o.setAttribute('aria-selected', o === b ? 'true' : 'false'); });
+      ds = b.dataset.ds; metric = Object.keys(DATA[ds].metrics)[0]; render();
+    });
+  });
+  render();
+
+  /* ------------------------------------------------------------ full-resolution explorer (supplementary comparisons) */
+  var XP = [{"key":"mass13k_test_14147_b08_20230224_chengdu_id3117","ds":"mass13k","w":3000,"h":2250,"native":[4000,3000],"label":"MaSS13K test 14147","comp":"MaSSFormer"},{"key":"mass13k_test_21181_b09_20230587_wuhan_id5714","ds":"mass13k","w":3000,"h":2250,"native":[4000,3000],"label":"MaSS13K test 21181","comp":"MaSSFormer"},{"key":"mass13k_test_29287_b10_20230310_chengdu_id6068","ds":"mass13k","w":3000,"h":2250,"native":[4160,3120],"label":"MaSS13K test 29287","comp":"MaSSFormer"},{"key":"mass13k_test_57390_b27_20230710_tianjin_id8174","ds":"mass13k","w":3000,"h":4000,"native":[3072,4096],"label":"MaSS13K test 57390","comp":"MaSSFormer"},{"key":"mass13k_test_57434_b27_20230710_tianjin_id8176","ds":"mass13k","w":3000,"h":4000,"native":[3072,4096],"label":"MaSS13K test 57434","comp":"MaSSFormer"},{"key":"dis5k_11_furniture_11_handrail_6056134825_edc251183c_o","ds":"dis5k","w":2592,"h":1936,"native":[2592,1936],"label":"Handrail","comp":"BiRefNet (Swin-T)"},{"key":"dis5k_11_furniture_4_chair_7022021321_345e1dd87b_o","ds":"dis5k","w":3000,"h":1688,"native":[4608,2592],"label":"Chair","comp":"BiRefNet (Swin-T)"},{"key":"dis5k_18_plant_2_tree_37197398761_9f351fcb47_o","ds":"dis5k","w":3000,"h":2000,"native":[5184,3456],"label":"Tree","comp":"BiRefNet (Swin-T)"},{"key":"dis5k_4_architecture_6_gate_42230741592_19ce7922eb_o","ds":"dis5k","w":3000,"h":2006,"native":[4631,3096],"label":"Gate","comp":"BiRefNet (Swin-T)"},{"key":"dis5k_5_artifact_2_cage_4689502652_1c33a33586_o","ds":"dis5k","w":3000,"h":2250,"native":[3648,2736],"label":"Cage","comp":"BiRefNet (Swin-T)"}];
+  (function(){
+    var view = document.getElementById('xp-view'), L = document.getElementById('xp-l'), R = document.getElementById('xp-r');
+    var stL = L.firstElementChild, stR = R.firstElementChild, imL = stL.firstElementChild, imR = stR.firstElementChild;
+    var handle = document.getElementById('xp-handle'), load = document.getElementById('xp-loading');
+    var cur = null, side = 'comp', pos = 0.5, z = 1, fit = 1, tx = 0, ty = 0, vw = 0, vh = 0;
+    function src(it, k){ return 'assets/explorer/' + it.key + '_' + k + (k === 'rgb' ? '.jpg' : '.webp'); }
+    function size(){
+      vw = view.clientWidth;
+      vh = Math.min(Math.round(vw * cur.h / cur.w), Math.round(window.innerHeight * 0.75));
+      view.style.height = vh + 'px';
+      fit = Math.min(vw / cur.w, vh / cur.h);
+    }
+    function clamp(){
+      var s = fit * z, iw = cur.w * s, ih = cur.h * s;
+      tx = iw <= vw ? (vw - iw) / 2 : Math.min(0, Math.max(vw - iw, tx));
+      ty = ih <= vh ? (vh - ih) / 2 : Math.min(0, Math.max(vh - ih, ty));
+    }
+    function apply(){
+      clamp();
+      var t = 'translate(' + tx + 'px,' + ty + 'px) scale(' + (fit * z) + ')';
+      stL.style.transform = t; stR.style.transform = t;
+      R.style.clipPath = 'inset(0 0 0 ' + (pos * 100) + '%)';
+      handle.style.left = (pos * 100) + '%'; handle.setAttribute('aria-valuenow', Math.round(pos * 100));
+      document.getElementById('xp-z').textContent = (Math.round(z * 10) / 10) + '\u00d7';
+      view.classList.toggle('zoomed', z > 1.001);
+    }
+    function zoomAt(f, px, py){
+      var nz = Math.max(1, Math.min(12, z * f)), s0 = fit * z, s1 = fit * nz;
+      tx = px - (px - tx) * s1 / s0; ty = py - (py - ty) * s1 / s0; z = nz; apply();
+    }
+    var busy = {};                   // per side: true while its current image is loading
+    function setSrc(im, url){        // a newer request for the same side replaces the older one
+      var id = im === imL ? 'l' : 'r';
+      busy[id] = true; load.hidden = false;
+      var fin = function(){ if (im.dataset.want !== url) return; busy[id] = false; if (!busy.l && !busy.r) load.hidden = true; };
+      im.dataset.want = url; im.onload = im.onerror = fin; im.src = url;
+      if (im.complete && im.naturalWidth) fin();     // cached / unchanged URL: no load event will come
+    }
+    function setLeft(k){
+      side = k; setSrc(imL, src(cur, k));
+      document.getElementById('xp-tag-l').textContent = k === 'comp' ? cur.comp : k === 'gt' ? 'Ground truth' : 'Image';
+      document.querySelectorAll('#xp-left-choice button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.left === k ? 'true' : 'false'); });
+    }
+    function show(it){
+      cur = it; z = 1; pos = 0.5; size();
+      [imL, imR].forEach(function(im){ im.width = it.w; im.height = it.h; });
+      setSrc(imR, src(it, 'ours')); setLeft(side); apply();
+      document.getElementById('xp-note').textContent = it.label + ' \u00b7 ' + it.native[0] + '\u00d7' + it.native[1] + ' px (shown at ' + it.w + '\u00d7' + it.h + ')';
+      document.querySelectorAll('#xp-thumbs button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.key === it.key ? 'true' : 'false'); });
+    }
+    function thumbs(ds){
+      var box = document.getElementById('xp-thumbs'); box.innerHTML = '';
+      XP.filter(function(it){ return it.ds === ds; }).forEach(function(it, i){
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.key = it.key;
+        b.innerHTML = '<img src="assets/explorer/' + it.key + '_thumb.jpg" alt=""><span>' + it.label + '</span>';
+        b.addEventListener('click', function(){ show(it); });
+        box.appendChild(b);
+        if (i === 0) show(it);
+      });
+    }
+    document.querySelectorAll('#xp-ds button').forEach(function(b){
+      b.addEventListener('click', function(){
+        document.querySelectorAll('#xp-ds button').forEach(function(o){ o.setAttribute('aria-selected', o === b ? 'true' : 'false'); });
+        thumbs(b.dataset.ds);
+      });
+    });
+    document.querySelectorAll('#xp-left-choice button').forEach(function(b){ b.addEventListener('click', function(){ setLeft(b.dataset.left); }); });
+    // slider + pan
+    var drag = null;
+    function local(e){ var r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    view.addEventListener('pointerdown', function(e){
+      if (e.button !== 0 || e.target.closest('.xp-zoom')) return;
+      var p = local(e);
+      if (e.target.closest('.xp-handle') || z <= 1.001){ drag = {mode: 'slide'}; pos = Math.min(1, Math.max(0, p[0] / vw)); apply(); }
+      else { drag = {mode: 'pan', x: p[0], y: p[1], tx: tx, ty: ty}; view.classList.add('panning'); }
+      view.setPointerCapture(e.pointerId);
+    });
+    view.addEventListener('pointermove', function(e){
+      if (!drag) return;
+      var p = local(e);
+      if (drag.mode === 'slide') pos = Math.min(1, Math.max(0, p[0] / vw));
+      else { tx = drag.tx + p[0] - drag.x; ty = drag.ty + p[1] - drag.y; }
+      apply();
+    });
+    function end(){ drag = null; view.classList.remove('panning'); }
+    view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+    view.addEventListener('dblclick', function(e){ var p = local(e); zoomAt(e.shiftKey ? 0.5 : 2, p[0], p[1]); });
+    view.addEventListener('wheel', function(e){
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault(); var p = local(e); zoomAt(Math.exp(-e.deltaY * 0.01), p[0], p[1]);
+    }, {passive: false});
+    document.getElementById('xp-in').addEventListener('click', function(){ zoomAt(1.6, vw * pos, vh / 2); });
+    document.getElementById('xp-out').addEventListener('click', function(){ zoomAt(1 / 1.6, vw * pos, vh / 2); });
+    document.getElementById('xp-reset').addEventListener('click', function(){ z = 1; apply(); });
+    handle.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ pos = Math.min(1, Math.max(0, pos + (e.key === 'ArrowLeft' ? -0.05 : 0.05))); apply(); e.preventDefault(); }
+    });
+    window.addEventListener('resize', function(){ if (cur){ size(); apply(); } });
+    thumbs('mass13k');
+  })();
+
+  /* ------------------------------------------------------------ reveal on scroll + counters */
+  function countUp(el){
+    var target = parseFloat(el.dataset.count), dec = +el.dataset.dec, t = performance.now();
+    (function tick(now){
+      var p = Math.min(1, (now - t)/1100), e = 1 - Math.pow(1-p, 3);
+      el.textContent = (target*e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t);
+  }
+  if ('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        e.target.querySelectorAll('[data-count]').forEach(countUp);
+        io.unobserve(e.target);
+      });
+    }, {threshold: 0.12});
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ------------------------------------------------------------ BibTeX copy */
+  document.getElementById('copy').addEventListener('click', function(){
+    var btn = this, text = document.getElementById('bib').textContent;
+    var done = function(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = 'Copy'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done('Copied'); }, function(){ done('Select and copy'); });
+    } else { done('Select and copy'); }
+  });
+})();
 </script>
 </body>
 </html>

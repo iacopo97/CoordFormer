@@ -31,5 +31,6 @@ images and capturing thin structures and fine boundaries.
 
 ## Acknowledgements
 
+This work was partially supported by DAIS – Ca' Foscari University of Venice within the IRIDE-B program.
 We acknowledge ISCRA for awarding this project access to the LEONARDO supercomputer, owned by the EuroHPC Joint
-Undertaking, hosted by CINECA (Italy).
+Undertaking, hosted by CINECA (Italy). We also thank SINA for its support of this research.
