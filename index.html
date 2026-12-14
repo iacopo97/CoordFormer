@@ -721,7 +721,28 @@
     var stL = L.firstElementChild, stR = R.firstElementChild, imL = stL.firstElementChild, imR = stR.firstElementChild;
     var handle = document.getElementById('xp-handle'), load = document.getElementById('xp-loading');
     var cur = null, side = 'comp', pos = 0.5, z = 1, fit = 1, tx = 0, ty = 0, vw = 0, vh = 0;
-    function src(it, k){ return 'assets/explorer/' + it.key + '_' + k + (k === 'rgb' ? '.jpg' : '.webp'); }
+    function src(it, k, full){ return 'assets/explorer/' + it.key + '_' + k + (full ? '_hr' : '') + (k === 'rgb' ? '.jpg' : '.webp'); }
+    // original resolution: the 3000-px panels are shown first; zooming past HR_AT swaps in the native-resolution files
+    // (preloaded in the background, so the view never goes blank)
+    var HR_AT = 1.5, hr = false;
+    function hasHR(it){ return it.native[0] > it.w; }
+    function note(extra){
+      var it = cur;
+      document.getElementById('xp-note').textContent = it.label + ' \u00b7 ' + it.native[0] + '\u00d7' + it.native[1] + ' px' +
+        (extra ? ' \u00b7 ' + extra : hasHR(it) ? (hr ? ' \u00b7 shown at original resolution' : ' (shown at ' + it.w + '\u00d7' + it.h + '; zoom in for the original resolution)') : ' \u00b7 original resolution');
+    }
+    function upgrade(){
+      if (hr || !cur || !hasHR(cur) || z < HR_AT) return;
+      hr = true; var it = cur, left = side, n = 2;
+      note('loading original resolution\u2026');
+      var done = function(){
+        if (--n > 0 || cur !== it || !hr) return;
+        imR.dataset.want = src(it, 'ours', true); imR.src = imR.dataset.want;
+        if (side === left){ imL.dataset.want = src(it, left, true); imL.src = imL.dataset.want; } else setLeft(side);
+        note();
+      };
+      [src(it, 'ours', true), src(it, left, true)].forEach(function(u){ var p = new Image(); p.onload = p.onerror = done; p.src = u; });
+    }
     function size(){
       vw = view.clientWidth;
       vh = Math.min(Math.round(vw * cur.h / cur.w), Math.round(window.innerHeight * 0.75));
@@ -744,7 +765,7 @@
     }
     function zoomAt(f, px, py){
       var nz = Math.max(1, Math.min(12, z * f)), s0 = fit * z, s1 = fit * nz;
-      tx = px - (px - tx) * s1 / s0; ty = py - (py - ty) * s1 / s0; z = nz; apply();
+      tx = px - (px - tx) * s1 / s0; ty = py - (py - ty) * s1 / s0; z = nz; apply(); upgrade();
     }
     var busy = {};                   // per side: true while its current image is loading
     function setSrc(im, url){        // a newer request for the same side replaces the older one
@@ -755,14 +776,14 @@
       if (im.complete && im.naturalWidth) fin();     // cached / unchanged URL: no load event will come
     }
     function setLeft(k){
-      side = k; setSrc(imL, src(cur, k));
+      side = k; setSrc(imL, src(cur, k, hr));
       document.getElementById('xp-tag-l').textContent = k === 'comp' ? cur.comp : k === 'gt' ? 'Ground truth' : 'Image';
       document.querySelectorAll('#xp-left-choice button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.left === k ? 'true' : 'false'); });
     }
     function show(it){
-      cur = it; z = 1; pos = 0.5; size();
+      cur = it; z = 1; pos = 0.5; hr = false; size();
       document.querySelectorAll('#xp-thumbs button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.key === it.key ? 'true' : 'false'); });
-      document.getElementById('xp-note').textContent = it.label + ' \u00b7 ' + it.native[0] + '\u00d7' + it.native[1] + ' px (shown at ' + it.w + '\u00d7' + it.h + ')';
+      note();
       [imL, imR].forEach(function(im){ im.width = it.w; im.height = it.h; });
       setSrc(imR, src(it, 'ours')); setLeft(side); apply();
     }
