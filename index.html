@@ -575,7 +575,7 @@
     }
     if (phase === 1){
       var want = Math.min(total, Math.ceil(total * t / T_COARSE));
-      while (total - queue.length < want && queue.length){ var m = queue.pop(); paint(accx, m, 0.88); if (Math.random() < 0.08){ m.push(now); marks.push(m); } }
+      while (total - queue.length < want && queue.length){ var m = queue.pop(); paint(accx, m, 0.92); if (Math.random() < 0.08){ m.push(now); marks.push(m); } }
       if (!queue.length){ phase = 1.5; phaseStart = now; }
     } else if (phase === 1.5){
       if (t > T_PAUSE){ queue = fineQueue(); total = queue.length; phase = 2; phaseStart = now; t = 0; }
@@ -612,7 +612,7 @@
     if (!base) return;
     cx.clearRect(0, 0, W, H); cx.drawImage(base, 0, 0, W, H);
     var c = coarseQueue(), f = fineQueue();
-    c.forEach(function(m){ paint(cx, m, 0.88); });
+    c.forEach(function(m){ paint(cx, m, 0.92); });
     f.forEach(function(m){ paint(cx, m, 0.95); });
     cx.globalAlpha = 1;
   }
