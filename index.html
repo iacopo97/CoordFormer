@@ -27,7 +27,8 @@
     --signal:#1F3BD0;
     --signal-2:#5B74FF;
     --sans:"Times New Roman", Tinos, Times, "Liberation Serif", serif;
-    --mono:"IBM Plex Mono", ui-monospace, monospace;
+    --mono:var(--sans);                    /* everything in Times; only the BibTeX block stays monospaced */
+    --code:"IBM Plex Mono", ui-monospace, monospace;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -46,7 +47,7 @@
   .hero .shell{position:relative;z-index:1;padding-top:56px;padding-bottom:28px;text-align:center;width:100%;flex:1;display:flex;align-items:center;justify-content:center}
   .hero-card{display:inline-block;max-width:860px;padding:34px 40px 30px}
   .hero-card *{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75),0 0 42px rgba(0,0,0,.55)}
-  .venue{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.08em;
+  .venue{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14.5px;font-weight:700;letter-spacing:.06em;
     color:#DCE3FF;border:1px solid rgba(201,211,255,.4);padding:6px 12px;border-radius:999px;background:rgba(31,59,208,.28)}
   .venue i{width:7px;height:7px;border-radius:50%;background:#8FA0FF;box-shadow:0 0 12px #8FA0FF}
   h1{font-size:clamp(42px,7.4vw,80px);line-height:1;letter-spacing:-.01em;font-weight:700;margin:20px 0 0;color:#fff}
@@ -107,12 +108,12 @@
   .sefi-view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:22px auto 0;width:80%;align-items:start}
   .sefi-pane{position:relative;background:#0B1114;border:1px solid var(--rule-strong);line-height:0}
   .sefi-pane img{width:100%;height:auto;display:block}
-  .sefi-pane .cap{position:absolute;left:8px;top:8px;line-height:1;font:500 12px var(--mono);color:#fff;background:rgba(11,17,20,.72);padding:5px 8px;border-radius:3px}
+  .sefi-pane .cap{position:absolute;left:8px;top:8px;line-height:1;font:500 13.5px var(--mono);color:#fff;background:rgba(11,17,20,.72);padding:5px 8px;border-radius:3px}
   .sefi-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
   .sefi-crop img{image-rendering:pixelated}
   .sefi-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px auto 0;width:80%}
   .sefi-steps button{--c:var(--signal);all:unset;position:relative;overflow:hidden;cursor:pointer;display:block;padding:10px 11px;border:1px solid var(--rule);border-top:3px solid var(--c);background:var(--panel);font-size:14.5px;line-height:1.3}
-  .sefi-steps button .k{display:block;font:500 11.5px var(--mono);color:var(--c);margin-bottom:4px}
+  .sefi-steps button .k{display:block;font:700 12.5px var(--mono);letter-spacing:.04em;color:var(--c);margin-bottom:4px}
   .sefi-steps button small{display:block;color:var(--graphite);font-size:12.5px;margin-top:4px}
   .sefi-steps button[aria-pressed="true"]{border-color:var(--c);background:#fff;box-shadow:0 0 0 2px var(--c)}
   .sefi-steps.auto button[aria-pressed="true"]::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--c);
@@ -145,10 +146,10 @@
   .tabs button{all:unset;cursor:pointer;font-size:14.5px;font-weight:500;padding:8px 14px;border:1px solid var(--rule-strong);background:var(--panel)}
   .tabs button[aria-selected="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
   .metrics{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
-  .metrics button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;padding:5px 10px;border:1px solid var(--rule);color:var(--graphite);background:#fff}
+  .metrics button{all:unset;cursor:pointer;font-family:var(--mono);font-size:14px;padding:5px 10px;border:1px solid var(--rule);color:var(--graphite);background:#fff}
   .metrics button[aria-pressed="true"]{border-color:var(--signal);color:var(--signal)}
   .chart{background:#fff;border:1px solid var(--rule-strong);padding:18px 18px 12px}
-  .chart .note{font-size:12.5px;color:var(--graphite);margin:0 0 12px;font-family:var(--mono)}
+  .chart .note{font-size:14px;color:var(--graphite);margin:0 0 12px;font-family:var(--mono);font-style:italic}
   .barrow{display:grid;grid-template-columns:190px 1fr 70px;gap:12px;align-items:center;margin:0 0 9px;font-size:14px}
   .barrow .name{color:#33414A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .barrow .name small{color:var(--graphite);font-size:12px}
@@ -156,7 +157,7 @@
   .barrow .fill{position:absolute;left:0;top:0;bottom:0;background:#A9B6BA;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
   .barrow.ours .name{color:var(--ink);font-weight:600}
   .barrow.ours .fill{background:linear-gradient(90deg,var(--signal),var(--signal-2))}
-  .barrow .val{font-family:var(--mono);font-size:13px;text-align:right}
+  .barrow .val{font-family:var(--mono);font-size:15px;text-align:right}
   .barrow.ours .val{color:var(--signal);font-weight:500}
   .qual{margin:26px 0 0}
 
@@ -204,7 +205,7 @@
   .cite header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule)}
   .cite header span{font-size:13.5px;color:var(--graphite)}
   .cite button{font:500 13px/1 var(--sans);background:var(--ink);color:var(--panel);border:0;padding:7px 14px;cursor:pointer}
-  .cite pre{margin:0;padding:16px 14px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7}
+  .cite pre{margin:0;padding:16px 14px;overflow-x:auto;font-family:var(--code);font-size:13.5px;line-height:1.7}
 
   footer{background:var(--night);color:var(--mist);padding:28px 0 40px;font-size:14px}
   footer a{color:#C9D3FF;border-bottom-color:rgba(201,211,255,.35)}
