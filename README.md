@@ -1,8 +1,10 @@
 # CoordFormer: Give Me Any Coordinates and I Will Give You Labels
 
+**WACV 2027**
+
 Iacopo Curti, Pierluigi Zama Ramirez, Alioscia Petrelli, Luigi Di Stefano
 
-[Project page](https://iacopo97.github.io/CoordFormer/index.html) · [arXiv](https://arxiv.org/abs/XXXX.XXXXX)
+[Project page](https://iacopo97.github.io/CoordFormer/index.html) · [arXiv](https://arxiv.org/abs/2609.08660)
 
 ![CoordFormer results on MaSS13K, DIS5K and KPIs](assets/teaser.jpg)
 
@@ -12,17 +14,18 @@ images and capturing thin structures and fine boundaries.
 
 ## Code
 
-**Code will be released in October 2026.**
+**Code coming soon.**
 
 ## Citation
 
 ```bibtex
-@article{curti2026coordformer,
-  title   = {CoordFormer: Give Me Any Coordinates and I Will Give You Labels},
-  author  = {Curti, Iacopo and Zama Ramirez, Pierluigi and
-             Petrelli, Alioscia and Di Stefano, Luigi},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
-  year    = {2026}
+@inproceedings{curti2027coordformer,
+  title     = {CoordFormer: Give Me Any Coordinates and I Will Give You Labels},
+  author    = {Curti, Iacopo and Zama Ramirez, Pierluigi and
+               Petrelli, Alioscia and Di Stefano, Luigi},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on
+               Applications of Computer Vision (WACV)},
+  year      = {2027}
 }
 ```
 

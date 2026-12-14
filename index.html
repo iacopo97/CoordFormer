@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CoordFormer: Give Me Any Coordinates and I Will Give You Labels</title>
-<meta name="description" content="CoordFormer — a coordinate-based architecture for semantic segmentation of very-high-resolution images.">
+<meta name="description" content="CoordFormer (WACV 2027): a coordinate-based architecture for semantic segmentation of very-high-resolution images.">
 <meta property="og:title" content="CoordFormer: Give Me Any Coordinates and I Will Give You Labels">
 <meta property="og:description" content="A coordinate-based architecture that predicts labels at arbitrary spatial locations, for very-high-resolution semantic segmentation.">
 <meta property="og:image" content="assets/teaser.jpg">
@@ -55,7 +55,9 @@
     letter-spacing:-.012em;font-weight:400;color:var(--graphite);margin-top:12px;
   }
 
-  .authors{margin:30px 0 0;font-size:17px}
+  .venue{margin:18px 0 0;font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.04em;color:var(--signal)}
+
+  .authors{margin:26px 0 0;font-size:17px}
   .authors span{white-space:nowrap;margin:0 6px}
   .authors sup{font-size:11px;font-family:var(--mono);color:var(--signal)}
   .affil{margin:10px 0 0;color:var(--graphite);font-size:15px;line-height:1.7}
@@ -93,6 +95,17 @@
   .status p{font-size:15.5px;color:var(--graphite);margin:0}
   .status strong{color:var(--ink);font-weight:600}
 
+  .table-wrap{overflow-x:auto;border:1px solid var(--rule-strong);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{font-weight:600;font-size:13.5px;color:var(--graphite)}
+  tbody tr:last-child td{border-bottom:0}
+  td:nth-child(4){font-family:var(--mono);font-size:13.5px;font-weight:500;white-space:nowrap}
+  td:nth-child(2){white-space:nowrap}
+  td:nth-child(5){font-family:var(--mono);font-size:13.5px;color:var(--graphite);white-space:nowrap}
+  .who{white-space:normal}
+  .who{display:block;font-family:var(--sans);font-size:12.5px}
+
   .cite{border:1px solid var(--rule-strong);background:var(--panel)}
   .cite header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule);text-align:left}
   .cite header span{font-size:13.5px;color:var(--graphite)}
@@ -118,6 +131,7 @@
     <h1>CoordFormer
       <span class="sub">Give Me Any Coordinates and I Will Give You Labels</span>
     </h1>
+    <p class="venue">WACV 2027</p>
 
     <p class="authors">
       <span>Iacopo Curti<sup>1</sup></span>
@@ -132,13 +146,13 @@
     </p>
 
     <nav class="resources" aria-label="Paper resources">
-      <a href="https://arxiv.org/abs/XXXX.XXXXX">
+      <a href="https://arxiv.org/abs/2609.08660">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1H4a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5V5L9.5 1Zm0 1.6L11.9 5H9.5V2.6ZM5 7.5h6M5 10h6M5 12.2h3.6"/></svg>
         arXiv
       </a>
       <span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.36.07.5-.15.5-.35v-1.3c-2 .44-2.43-.96-2.43-.96-.33-.84-.8-1.06-.8-1.06-.66-.45.05-.44.05-.44.73.05 1.11.75 1.11.75.65 1.11 1.7.79 2.12.6.06-.47.25-.79.46-.97-1.6-.18-3.28-.8-3.28-3.56 0-.79.28-1.43.74-1.93-.07-.18-.32-.91.07-1.9 0 0 .6-.19 1.98.74a6.9 6.9 0 0 1 3.6 0c1.37-.93 1.97-.74 1.97-.74.4.99.15 1.72.07 1.9.46.5.74 1.14.74 1.93 0 2.77-1.68 3.38-3.28 3.56.26.22.49.66.49 1.33v1.97c0 .2.13.42.5.35A7.2 7.2 0 0 0 8 .8Z"/></svg>
-        Code — October 2026
+        Code: coming soon
       </span>
     </nav>
 
@@ -177,9 +191,27 @@
     </section>
 
     <section>
+      <h2>Results</h2>
+      <p>CoordFormer-S (DINOv3-S+ encoder, 29.9&nbsp;M parameters) on the three very-high-resolution benchmarks
+        of the paper (Table&nbsp;1).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dataset</th><th>Split</th><th>Metrics</th><th>CoordFormer</th><th>Best competitor</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>MaSS13K</td><td>test</td><td>mIoU / BIoU / BF1</td><td>92.30 / 52.40 / .5916</td><td>88.21 / 48.39 / .5593 <span class="who">MaSSFormer</span></td></tr>
+            <tr><td>DIS5K</td><td>DIS-TE (1–4)</td><td>F<sub>β</sub><sup>x</sup> / F<sub>β</sub><sup>w</sup> / M / HCE<sub>γ</sub></td><td>.899 / .876 / .032 / 806</td><td>.896 / .858 / .035 / 916 <span class="who">BiRefNet (Swin-L, 215&nbsp;M)</span></td></tr>
+            <tr><td>KPIs</td><td>test</td><td>Dice</td><td>0.9178</td><td>0.8958 <span class="who">MuViT + UNETR</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
       <h2>Code</h2>
       <div class="status">
-        <p><strong>Code will be released in October 2026.</strong>
+        <p><strong>Code coming soon.</strong>
         Training and evaluation code, along with the checkpoints used for the results in the paper,
         will be published in this repository. Watch it to be notified when the release lands.</p>
       </div>
@@ -197,15 +229,16 @@
       <h2>BibTeX</h2>
       <div class="cite">
         <header>
-          <span>Fill in the arXiv identifier once the preprint is live.</span>
+          <span>WACV 2027</span>
           <button type="button" id="copy">Copy</button>
         </header>
-<pre id="bib">@article{curti2026coordformer,
-  title   = {CoordFormer: Give Me Any Coordinates and I Will Give You Labels},
-  author  = {Curti, Iacopo and Zama Ramirez, Pierluigi and
-             Petrelli, Alioscia and Di Stefano, Luigi},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
-  year    = {2026}
+<pre id="bib">@inproceedings{curti2027coordformer,
+  title     = {CoordFormer: Give Me Any Coordinates and I Will Give You Labels},
+  author    = {Curti, Iacopo and Zama Ramirez, Pierluigi and
+               Petrelli, Alioscia and Di Stefano, Luigi},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on
+               Applications of Computer Vision (WACV)},
+  year      = {2027}
 }</pre>
       </div>
     </section>
@@ -213,7 +246,7 @@
   </main>
 
   <footer>
-    <p>Page template for the CoordFormer preprint. Replace the arXiv identifier in the links and the BibTeX entry.</p>
+    <p>CoordFormer · WACV 2027 · <a href="https://arxiv.org/abs/2609.08660">arXiv:2609.08660</a></p>
   </footer>
 
 </div>
