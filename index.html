@@ -74,12 +74,14 @@
   .teaser img{display:block;width:100%;height:auto;border:1px solid var(--rule-strong);background:var(--panel)}
   figcaption{font-size:14px;color:var(--graphite);line-height:1.55;margin-top:12px;text-align:left}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:44px 0 0}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:44px 0 0}
+  .stat i{display:block;white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--signal);margin:0 0 6px}
   .stat{background:var(--panel);border:1px solid var(--rule);padding:18px 18px 16px;position:relative;overflow:hidden}
   .stat::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--signal),var(--signal-2))}
   .stat b{display:block;font-family:var(--sans);font-size:36px;font-weight:700;letter-spacing:0;color:var(--ink);line-height:1.05}
   .stat b small{font-size:16px;color:var(--graphite);margin-left:3px}
   .stat span{display:block;font-size:13.5px;color:var(--graphite);line-height:1.4;margin-top:8px}
+  .stat b span{display:inline;margin:0;font-size:inherit;color:inherit;line-height:inherit}
 
   /* ---------------------------------------------------------------- sections */
   main{padding:64px 0 0}
@@ -148,6 +150,10 @@
   .metrics{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
   .metrics button{all:unset;cursor:pointer;font-family:var(--mono);font-size:14px;padding:5px 10px;border:1px solid var(--rule);color:var(--graphite);background:#fff}
   .metrics button[aria-pressed="true"]{border-color:var(--signal);color:var(--signal)}
+  .metrics .mgroup{align-self:center;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--graphite);margin:0 2px 0 0}
+  .metrics .mgroup.bd{color:var(--signal)}
+  .metrics .mgroup:not(:first-child){margin-left:14px}
+  .metrics button.bd{border-style:solid;border-width:1px 1px 2px}
   .chart{background:#fff;border:1px solid var(--rule-strong);padding:18px 18px 12px}
   .chart .note{font-size:14px;color:var(--graphite);margin:0 0 12px;font-family:var(--mono);font-style:italic}
   .barrow{display:grid;grid-template-columns:190px 1fr 70px;gap:12px;align-items:center;margin:0 0 9px;font-size:14px}
@@ -288,10 +294,11 @@
   </figure>
 
   <div class="stats reveal" aria-label="Highlights">
-    <div class="stat"><b data-count="92.30" data-dec="2">92.30</b><span>mIoU on MaSS13K test, +4.1 over MaSSFormer</span></div>
-    <div class="stat"><b data-count="0.9178" data-dec="4">0.9178</b><span>Dice on KPIs whole-slide images, +0.022 over the best prior method</span></div>
-    <div class="stat"><b>~<span data-count="14" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">14</span><small>%</small></b><span>of the pixels queried with SEFI on MaSS13K</span></div>
-    <div class="stat"><b>&lt;<span data-count="6" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">6</span><small>GB</small></b><span>GPU memory for a 64-megapixel image, where MaSSFormer runs out of memory</span></div>
+    <div class="stat"><i>MaSS13K</i><b data-count="52.40" data-dec="2">52.40</b><span>boundary IoU on the test set, +4.0 over MaSSFormer (48.39)</span></div>
+    <div class="stat"><i>DIS5K</i><b data-count="806" data-dec="0">806</b><span>human correction effort (HCE, lower is better); 916 for BiRefNet, 7&times; larger</span></div>
+    <div class="stat"><i>KPIs</i><b data-count="0.9178" data-dec="4">0.9178</b><span>Dice on whole-slide images, +0.022 over the best prior method</span></div>
+    <div class="stat"><i>GPU memory</i><b>&lt;<span data-count="6" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">6</span><small>GB</small></b><span>for a 64-megapixel image, where MaSSFormer runs out of memory</span></div>
+    <div class="stat"><i>Time</i><b><span data-count="730" data-dec="0" style="display:inline;margin:0;font-size:inherit;color:inherit">730</span><small>ms</small></b><span>for a 12-megapixel image with SEFI, 3.6&times; faster than MaSSFormer (2,635&nbsp;ms)</span></div>
   </div>
 </div>
 
@@ -387,7 +394,7 @@
 
   <section class="reveal" id="results">
     <p class="kicker">Results</p>
-    <h2>Results on three very-high-resolution benchmarks</h2>
+    <h2>Sharper boundaries on three very-high-resolution benchmarks</h2>
     <div class="tabs" role="tablist" aria-label="Benchmark">
       <button type="button" role="tab" data-ds="mass" aria-selected="true">MaSS13K</button>
       <button type="button" role="tab" data-ds="dis" aria-selected="false">DIS5K</button>
@@ -698,24 +705,24 @@
   /* ------------------------------------------------------------ results charts (paper, Table 1) */
   var DATA = {
     mass: {name: 'MaSS13K test (1,500 images)', metrics: {
-      'mIoU': {hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',92.30],['MaSSFormer','R50',88.21],['SegNeXt','MSCAN-B',88.11],['Mask2Former','R50',88.00],['MPFormer','R50',87.18],['MaSSFormer-Lite','R18',86.13]]},
-      'BIoU': {hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',52.40],['MaSSFormer','R50',48.39],['MPFormer','R50',47.17],['Mask2Former','R50',46.13],['MaSSFormer-Lite','R18',43.28],['SegNeXt','MSCAN-B',39.45]]},
-      'BF1':  {hi: true, dec: 4, v: [['CoordFormer','DINOv3-S+',0.5916],['MaSSFormer','R50',0.5593],['MPFormer','R50',0.5486],['Mask2Former','R50',0.5330],['MaSSFormer-Lite','R18',0.5086],['SegNeXt','MSCAN-B',0.4596]]}}},
+      'BIoU': {b: true, hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',52.40],['MaSSFormer','R50',48.39],['MPFormer','R50',47.17],['Mask2Former','R50',46.13],['MaSSFormer-Lite','R18',43.28],['SegNeXt','MSCAN-B',39.45]]},
+      'BF1':  {b: true, hi: true, dec: 4, v: [['CoordFormer','DINOv3-S+',0.5916],['MaSSFormer','R50',0.5593],['MPFormer','R50',0.5486],['Mask2Former','R50',0.5330],['MaSSFormer-Lite','R18',0.5086],['SegNeXt','MSCAN-B',0.4596]]},
+      'mIoU': {hi: true, dec: 2, v: [['CoordFormer','DINOv3-S+',92.30],['MaSSFormer','R50',88.21],['SegNeXt','MSCAN-B',88.11],['Mask2Former','R50',88.00],['MPFormer','R50',87.18],['MaSSFormer-Lite','R18',86.13]]}}},
     dis: {name: 'DIS5K, DIS-TE (1–4), 2,000 images', metrics: {
+      'HCE':  {b: true, hi: false, dec: 0, v: [['CoordFormer','30 M',806],['BiRefNet','Swin-L, 215 M',916],['BiRefNet','Swin-B, 101 M',954]]},
       'Fβ^w': {hi: true, dec: 3, v: [['CoordFormer','30 M',0.876],['BiRefNet','Swin-L, 215 M',0.858],['BiRefNet','Swin-B, 101 M',0.855]]},
       'Fβ^x': {hi: true, dec: 3, v: [['CoordFormer','30 M',0.899],['BiRefNet','Swin-L, 215 M',0.896],['BiRefNet','Swin-B, 101 M',0.891]]},
       'Sm':   {hi: true, dec: 3, v: [['BiRefNet','Swin-L, 215 M',0.901],['CoordFormer','30 M',0.900],['BiRefNet','Swin-B, 101 M',0.898]]},
       'Eϕm':  {hi: true, dec: 3, v: [['CoordFormer','30 M',0.940],['BiRefNet','Swin-L, 215 M',0.934],['BiRefNet','Swin-B, 101 M',0.933]]},
-      'MAE':  {hi: false, dec: 3, v: [['CoordFormer','30 M',0.032],['BiRefNet','Swin-L, 215 M',0.035],['BiRefNet','Swin-B, 101 M',0.036]]},
-      'HCE':  {hi: false, dec: 0, v: [['CoordFormer','30 M',806],['BiRefNet','Swin-L, 215 M',916],['BiRefNet','Swin-B, 101 M',954]]}}},
-    kpis: {name: 'KPIs 2024 test, 12 whole-slide images (competitor scores from the KPIs benchmark paper)', metrics: {
+      'MAE':  {hi: false, dec: 3, v: [['CoordFormer','30 M',0.032],['BiRefNet','Swin-L, 215 M',0.035],['BiRefNet','Swin-B, 101 M',0.036]]}}},
+    kpis: {name: 'KPIs 2024 test, 12 whole-slide images (competitor scores from the KPIs benchmark paper, which reports Dice only)', metrics: {
       'Dice': {hi: true, dec: 4, v: [['CoordFormer','2048²',0.9178],['MuViT + UNETR','2×512²',0.8958],['HoloHisto-4K','2160×3840',0.8454],['SAM-ViT-H','1024²',0.7724],['U-Net','512²',0.5499]]}}}
   };
-  var ds = 'mass', metric = 'mIoU';
+  var ds = 'mass', metric = 'BIoU';
   function fmtName(m){ return m.replace('Fβ^w','Fβw').replace('Fβ^x','Fβx'); }
   function render(){
     var d = DATA[ds], m = d.metrics[metric], max = Math.max.apply(null, m.v.map(function(r){ return r[2]; }));
-    document.getElementById('chart-note').textContent = d.name + ' · ' + fmtName(metric) + (m.hi ? ' (higher is better)' : ' (lower is better)');
+    document.getElementById('chart-note').textContent = d.name + ' · ' + fmtName(metric) + (m.b ? ', boundary metric' : '') + (m.hi ? ' (higher is better)' : ' (lower is better)');
     var html = '';
     m.v.forEach(function(r){
       html += '<div class="barrow' + (r[0] === 'CoordFormer' ? ' ours' : '') + '"><span class="name">' + (r[0] === 'CoordFormer' ? '<span class="algo">CoordFormer</span>' : r[0]) + ' <small>' + r[1] + '</small></span>' +
@@ -724,11 +731,17 @@
     var bars = document.getElementById('bars'); bars.innerHTML = html;
     requestAnimationFrame(function(){ bars.querySelectorAll('.fill').forEach(function(f){ f.style.width = f.dataset.w + '%'; }); });
     var mb = document.getElementById('metric-buttons'); mb.innerHTML = '';
-    Object.keys(d.metrics).forEach(function(k){
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = fmtName(k);
-      b.setAttribute('aria-pressed', k === metric ? 'true' : 'false');
-      b.addEventListener('click', function(){ metric = k; render(); });
-      mb.appendChild(b);
+    [[true, 'Boundary'], [false, 'Region']].forEach(function(g){
+      var keys = Object.keys(d.metrics).filter(function(k){ return !!d.metrics[k].b === g[0]; });
+      if (!keys.length) return;
+      var lab = document.createElement('span'); lab.className = 'mgroup' + (g[0] ? ' bd' : ''); lab.textContent = g[1]; mb.appendChild(lab);
+      keys.forEach(function(k){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = fmtName(k);
+        if (g[0]) b.className = 'bd';
+        b.setAttribute('aria-pressed', k === metric ? 'true' : 'false');
+        b.addEventListener('click', function(){ metric = k; render(); });
+        mb.appendChild(b);
+      });
     });
   }
   document.querySelectorAll('.tabs button').forEach(function(b){
