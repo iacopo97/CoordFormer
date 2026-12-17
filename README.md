@@ -14,7 +14,8 @@ images and capturing thin structures and fine boundaries.
 
 ## Code
 
-**Code coming soon.**
+- Training, evaluation and benchmark code: [iacopo97/CoordFormer-code](https://github.com/iacopo97/CoordFormer-code)
+- Checkpoints: [iacopo97/CoordFormer on Hugging Face](https://huggingface.co/iacopo97/CoordFormer)
 
 ## Citation
 
